@@ -9,7 +9,9 @@ import {
   MapPin,
   Pencil,
   RotateCcw,
+  Scissors,
   Square,
+  Undo2,
   Upload,
 } from 'lucide-react';
 import {
@@ -113,9 +115,12 @@ export function App() {
   const [selectedPartId, setSelectedPartId] = useState<string | null>(null);
   const [secondarySelectedPartId, setSecondarySelectedPartId] = useState<string | null>(null);
   const [isolatedPartId, setIsolatedPartId] = useState<string | null>(null);
+  const [peelHistory, setPeelHistory] = useState<string[]>([]);
+  const hiddenPartIds = useMemo(() => new Set(peelHistory), [peelHistory]);
 
   const [pins, setPins] = useState<AnnotationPin[]>(loadInitialPins);
   const [pinMode, setPinMode] = useState(false);
+  const [peelMode, setPeelMode] = useState(false);
   const [drawMode, setDrawMode] = useState(false);
   const [drawColor, setDrawColor] = useState('#ef4444');
   const [clearDrawNonce, setClearDrawNonce] = useState(0);
@@ -155,9 +160,23 @@ export function App() {
     setPrimaryId(nextId);
     setSelectedPartId(null);
     setIsolatedPartId(null);
+    setPeelHistory([]);
     setActivePinId(null);
     setQuizTargetId(null);
     setQuizFeedback(null);
+  };
+
+  const handlePeelPart = (partId: string) => {
+    setPeelHistory((prev) => (prev.includes(partId) ? prev : [...prev, partId]));
+    if (selectedPartId === partId) setSelectedPartId(null);
+  };
+
+  const handleUndoPeel = () => {
+    setPeelHistory((prev) => prev.slice(0, -1));
+  };
+
+  const handleRestoreAllPeeled = () => {
+    setPeelHistory([]);
   };
 
   const handleSelectPartA = (partId: string | null) => {
@@ -658,8 +677,10 @@ export function App() {
               morphValues={primaryMorphs}
               selectedPartId={selectedPartId}
               isolatedPartId={isolatedPartId}
+              hiddenPartIds={hiddenPartIds}
               animatePhysiology={animatePhysiology}
               pinMode={pinMode}
+              peelMode={peelMode}
               drawMode={drawMode}
               drawColor={drawColor}
               clearDrawNonce={clearDrawNonce}
@@ -670,6 +691,7 @@ export function App() {
                 if (compareMode && syncCamera) setPoseFromA(pose);
               }}
               onSelectPart={handleSelectPartA}
+              onPeelPart={handlePeelPart}
               onPlacePin={handlePlacePin}
               onSelectPin={(pid) => {
                 setActivePinId(pid);
@@ -733,8 +755,47 @@ export function App() {
                 <button
                   type="button"
                   onClick={() => {
+                    setPeelMode((v) => !v);
+                    setDrawMode(false);
+                    setPinMode(false);
+                  }}
+                  className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-[11px] font-semibold shadow-sm backdrop-blur transition ${
+                    peelMode
+                      ? 'border-orange-400 bg-orange-50/95 text-orange-800'
+                      : 'border-slate-200 bg-white/90 text-slate-700 hover:text-slate-900'
+                  }`}
+                  title="Chế độ Dao mổ: nhấp vào từng bộ phận để bóc tách rời khỏi mô hình"
+                >
+                  <Scissors className="h-3 w-3" />
+                  {peelMode ? 'Đang bóc từng phần' : 'Dao mổ (Bóc)'}
+                </button>
+                {peelHistory.length > 0 && (
+                  <div className="flex items-center gap-1 rounded-lg border border-orange-300 bg-white/95 px-1.5 py-1 text-[11px] shadow-sm backdrop-blur">
+                    <button
+                      type="button"
+                      onClick={handleUndoPeel}
+                      className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 font-semibold text-orange-700 hover:bg-orange-50"
+                      title="Hoàn tác bóc bộ phận vừa rồi"
+                    >
+                      <Undo2 className="h-3 w-3" />
+                      Hoàn tác
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleRestoreAllPeeled}
+                      className="rounded px-1.5 py-0.5 font-semibold text-slate-600 hover:bg-slate-100"
+                      title="Hiện lại toàn bộ các bộ phận đã bóc"
+                    >
+                      Khôi phục ({peelHistory.length})
+                    </button>
+                  </div>
+                )}
+                <button
+                  type="button"
+                  onClick={() => {
                     setDrawMode((v) => !v);
                     setPinMode(false);
+                    setPeelMode(false);
                   }}
                   className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-[11px] font-semibold shadow-sm backdrop-blur transition ${
                     drawMode
@@ -775,6 +836,7 @@ export function App() {
                   onClick={() => {
                     setPinMode((v) => !v);
                     setDrawMode(false);
+                    setPeelMode(false);
                   }}
                   className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-[11px] font-semibold shadow-sm backdrop-blur transition ${
                     pinMode
@@ -817,8 +879,10 @@ export function App() {
                 morphValues={secondaryMorphs}
                 selectedPartId={secondarySelectedPartId}
                 isolatedPartId={null}
+                hiddenPartIds={hiddenPartIds}
                 animatePhysiology={animatePhysiology}
                 pinMode={false}
+                peelMode={false}
                 drawMode={false}
                 drawColor={drawColor}
                 clearDrawNonce={0}
@@ -885,6 +949,7 @@ export function App() {
           onToggleIsolatePart={(pid) =>
             setIsolatedPartId((cur) => (cur === pid ? null : pid))
           }
+          onPeelPart={handlePeelPart}
           pins={primaryPins}
           activePinId={activePinId}
           pinMode={pinMode}

@@ -12,6 +12,7 @@ export interface VisualStateParams {
   selectedPartId: string | null;
   hoveredPartId: string | null;
   isolatedPartId: string | null;
+  hiddenPartIds: Set<string>;
   clippingPlanes: THREE.Plane[];
 }
 

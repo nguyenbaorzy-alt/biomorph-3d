@@ -226,6 +226,17 @@ export function buildBodyParts3DSpecimen(
   const geometriesToDispose: THREE.BufferGeometry[] = [];
   const materialsBySystem = new Map<BpSystemId, THREE.MeshPhysicalMaterial>();
 
+  const uTime = { value: 0 };
+  const heartCenterPt = isJuv
+    ? pediatricTransformPoint(0.02, 1.24, 0.03)
+    : [0.02, 1.24, 0.03];
+  const chestCenterPt = isJuv
+    ? pediatricTransformPoint(0.0, 1.26, 0.0)
+    : [0.0, 1.26, 0.0];
+  const uHeartCenter = { value: new THREE.Vector3(...heartCenterPt) };
+  const uChestCenter = { value: new THREE.Vector3(...chestCenterPt) };
+  const uHeartHz = { value: isJuv ? 1.75 : 1.2 };
+
   let lastVisualParams: VisualStateParams = {
     layers: {
       integument: { visible: true, opacity: 0.22 },
@@ -241,6 +252,7 @@ export function buildBodyParts3DSpecimen(
     selectedPartId: null,
     hoveredPartId: null,
     isolatedPartId: null,
+    hiddenPartIds: new Set<string>(),
     clippingPlanes,
   };
 
@@ -255,6 +267,7 @@ export function buildBodyParts3DSpecimen(
       selectedPartId,
       hoveredPartId,
       isolatedPartId,
+      hiddenPartIds,
       clippingPlanes: planes,
     } = params;
 
@@ -289,7 +302,7 @@ export function buildBodyParts3DSpecimen(
       const isSelected = selectedPartId === p.id;
       const isHovered = hoveredPartId === p.id;
 
-      let isVisible = layer.visible;
+      let isVisible = layer.visible && !hiddenPartIds.has(p.id);
       if (isolatedPartId !== null && isolatedPartId !== p.id) {
         isVisible = false;
       }
@@ -427,12 +440,37 @@ export function buildBodyParts3DSpecimen(
           shader.uniforms.selectionState = { value: selectionTexture };
           shader.uniforms.stateWidth = { value: width };
           shader.uniforms.ghost = ghost;
+          shader.uniforms.uTime = uTime;
+          shader.uniforms.uHeartCenter = uHeartCenter;
+          shader.uniforms.uChestCenter = uChestCenter;
+          shader.uniforms.uHeartHz = uHeartHz;
           shader.vertexShader =
-            'attribute float partIndex; uniform sampler2D partState; uniform sampler2D selectionState; uniform float stateWidth; varying float partVisible; varying float partSelected; varying float partHovered;\n' +
+            'attribute float partIndex; attribute float physioType; uniform sampler2D partState; uniform sampler2D selectionState; uniform float stateWidth; uniform float uTime; uniform vec3 uHeartCenter; uniform vec3 uChestCenter; uniform float uHeartHz; varying float partVisible; varying float partSelected; varying float partHovered;\n' +
             shader.vertexShader;
           shader.vertexShader = shader.vertexShader.replace(
             '#include <begin_vertex>',
-            '#include <begin_vertex>\nvec2 stateUv = vec2((partIndex + 0.5) / stateWidth, 0.5); vec4 st = texture2D(partState, stateUv); transformed += st.xyz; partVisible = st.w; vec4 sel = texture2D(selectionState, stateUv); partSelected = sel.r; partHovered = sel.g;'
+            `#include <begin_vertex>
+             vec2 stateUv = vec2((partIndex + 0.5) / stateWidth, 0.5);
+             vec4 st = texture2D(partState, stateUv);
+             if (physioType > 0.5 && physioType < 1.5) {
+               float beat = pow(max(0.0, sin(uTime * 6.28318 * uHeartHz)), 4.0) * 0.075;
+               transformed = uHeartCenter + (transformed - uHeartCenter) * (1.0 + beat);
+             } else if (physioType >= 1.5 && physioType < 2.5) {
+               float pulse = pow(max(0.0, sin(uTime * 6.28318 * uHeartHz - transformed.y * 3.5)), 4.0) * 0.0028;
+               transformed += normalize(objectNormal) * pulse;
+             } else if (physioType >= 2.5 && physioType < 3.5) {
+               float breath = sin(uTime * 1.65) * 0.042;
+               vec3 d = transformed - uChestCenter;
+               transformed += vec3(d.x * breath, d.y * breath * 0.45, d.z * breath);
+             } else if (physioType >= 3.5) {
+               float wave = sin(uTime * 2.4 + transformed.y * 18.0 + transformed.x * 14.0) * 0.0025;
+               transformed += normalize(objectNormal) * wave;
+             }
+             transformed += st.xyz;
+             partVisible = st.w;
+             vec4 sel = texture2D(selectionState, stateUv);
+             partSelected = sel.r;
+             partHovered = sel.g;`
           );
           shader.fragmentShader =
             'varying float partVisible; varying float partSelected; varying float partHovered; uniform float ghost;\n' +
@@ -513,6 +551,26 @@ export function buildBodyParts3DSpecimen(
             'partIndex',
             new THREE.BufferAttribute(new Float32Array(p.vertexCount).fill(i), 1)
           );
+          const pName = p.name.toLowerCase();
+          let pType = 0;
+          if (
+            (p.system === 'cardiac' && p.bounds[1][1] < 1.48) ||
+            pName.includes('heart') ||
+            pName.includes('pericardi') ||
+            pName.includes('myocardi')
+          ) {
+            pType = 1;
+          } else if (p.system === 'arterial') {
+            pType = 2;
+          } else if (p.system === 'respiratory') {
+            pType = 3;
+          } else if (p.system === 'digestive') {
+            pType = 4;
+          }
+          g.setAttribute(
+            'physioType',
+            new THREE.BufferAttribute(new Float32Array(p.vertexCount).fill(pType), 1)
+          );
           const list = groups.get(p.system) ?? [];
           list.push(g);
           groups.set(p.system, list);
@@ -557,8 +615,8 @@ export function buildBodyParts3DSpecimen(
       const s = morphs.uniformScale ?? 1.0;
       scaleGroup.scale.setScalar(s);
     },
-    animate: () => {
-      // Optional subtle breathing/pulse could scale cardiac/respiratory shaders if desired
+    animate: (timeSec) => {
+      uTime.value = timeSec;
     },
     applyVisualState: applyCurrentState,
     raycastPick: (raycaster, clipActive, clipPlane): RaycastPickResult | null => {

@@ -282,8 +282,28 @@ export function createSurgicalTheater(): THREE.Group {
   );
   monScreen.position.set(0, 1.34, 0.019);
 
-  monGroup.add(monBase, monPole, monBody, monScreen);
+  // Live sweeping ECG beam bar across monitor screen
+  const sweepBar = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.012, 0.19),
+    new THREE.MeshBasicMaterial({ color: 0x34d399, transparent: true, opacity: 0.72 })
+  );
+  sweepBar.position.set(-0.15, 1.32, 0.021);
+
+  const pulseDot = new THREE.Mesh(
+    new THREE.CircleGeometry(0.008, 12),
+    new THREE.MeshBasicMaterial({ color: 0x34d399 })
+  );
+  pulseDot.position.set(0.16, 1.43, 0.021);
+
+  monGroup.add(monBase, monPole, monBody, monScreen, sweepBar, pulseDot);
   group.add(monGroup);
+
+  group.userData.animateTheater = (timeSec: number) => {
+    const cycle = (timeSec * 0.35) % 1;
+    sweepBar.position.x = -0.17 + cycle * 0.24;
+    const beat = 1.0 + 0.45 * Math.pow(Math.max(0, Math.sin(timeSec * Math.PI * 2 * 1.2)), 4);
+    pulseDot.scale.setScalar(beat);
+  };
 
   // 4. Overhead White Shadowless Surgical Lamp Ring
   const lampGroup = new THREE.Group();

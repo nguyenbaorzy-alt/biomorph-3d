@@ -4,6 +4,7 @@ import {
   Crosshair,
   Download,
   ExternalLink,
+  EyeOff,
   Focus,
   GitCompare,
   HelpCircle,
@@ -37,6 +38,7 @@ interface InspectorSidebarProps {
   onSelectPart: (partId: string | null) => void;
   onFocusPart: (partId: string) => void;
   onToggleIsolatePart: (partId: string) => void;
+  onPeelPart: (partId: string) => void;
   pins: AnnotationPin[];
   activePinId: string | null;
   pinMode: boolean;
@@ -63,6 +65,7 @@ export const InspectorSidebar: React.FC<InspectorSidebarProps> = ({
   onSelectPart,
   onFocusPart,
   onToggleIsolatePart,
+  onPeelPart,
   pins,
   activePinId,
   pinMode,
@@ -254,7 +257,7 @@ export const InspectorSidebar: React.FC<InspectorSidebarProps> = ({
                       className="flex flex-1 items-center justify-center gap-1 rounded-lg border border-sky-300 bg-white py-1.5 text-xs font-semibold text-sky-700 hover:bg-sky-50"
                     >
                       <Focus className="h-3.5 w-3.5" />
-                      Phóng to vào
+                      Phóng to
                     </button>
                     <button
                       type="button"
@@ -265,7 +268,16 @@ export const InspectorSidebar: React.FC<InspectorSidebarProps> = ({
                           : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'
                       }`}
                     >
-                      {isolatedPartId === selectedPart.id ? 'Bỏ cô lập' : 'Cô lập khối'}
+                      {isolatedPartId === selectedPart.id ? 'Bỏ cô lập' : 'Cô lập'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onPeelPart(selectedPart.id)}
+                      className="flex flex-1 items-center justify-center gap-1 rounded-lg border border-rose-300 bg-rose-50 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-100"
+                      title="Bóc / ẩn riêng bộ phận này để nhìn lớp bên dưới"
+                    >
+                      <EyeOff className="h-3.5 w-3.5" />
+                      Bóc ra
                     </button>
                   </div>
                 </div>

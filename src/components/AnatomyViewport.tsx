@@ -44,8 +44,10 @@ interface AnatomyViewportProps {
   morphValues: Record<string, number>;
   selectedPartId: string | null;
   isolatedPartId: string | null;
+  hiddenPartIds: Set<string>;
   animatePhysiology: boolean;
   pinMode: boolean;
+  peelMode: boolean;
   drawMode: boolean;
   drawColor: string;
   clearDrawNonce: number;
@@ -54,6 +56,7 @@ interface AnatomyViewportProps {
   externalCameraPose?: CameraPose | null;
   onCameraChange?: (pose: CameraPose) => void;
   onSelectPart: (partId: string | null) => void;
+  onPeelPart?: (partId: string) => void;
   onPlacePin: (partId: string, position: [number, number, number], normal: [number, number, number]) => void;
   onSelectPin: (pinId: string) => void;
   onDiagnostics?: (diag: ViewportDiagnostics) => void;
@@ -75,8 +78,10 @@ export const AnatomyViewport = React.forwardRef<AnatomyViewportHandle, AnatomyVi
       morphValues,
       selectedPartId,
       isolatedPartId,
+      hiddenPartIds,
       animatePhysiology,
       pinMode,
+      peelMode,
       drawMode,
       drawColor,
       clearDrawNonce,
@@ -85,6 +90,7 @@ export const AnatomyViewport = React.forwardRef<AnatomyViewportHandle, AnatomyVi
       externalCameraPose,
       onCameraChange,
       onSelectPart,
+      onPeelPart,
       onPlacePin,
       onSelectPin,
       onDiagnostics,
@@ -123,13 +129,16 @@ export const AnatomyViewport = React.forwardRef<AnatomyViewportHandle, AnatomyVi
       explodeAmount,
       selectedPartId,
       isolatedPartId,
+      hiddenPartIds,
       animatePhysiology,
       pinMode,
+      peelMode,
       drawMode,
       drawColor,
       pins,
       onCameraChange,
       onSelectPart,
+      onPeelPart,
       onPlacePin,
       onDiagnostics,
       onPartsLoaded,
@@ -142,13 +151,16 @@ export const AnatomyViewport = React.forwardRef<AnatomyViewportHandle, AnatomyVi
       explodeAmount,
       selectedPartId,
       isolatedPartId,
+      hiddenPartIds,
       animatePhysiology,
       pinMode,
+      peelMode,
       drawMode,
       drawColor,
       pins,
       onCameraChange,
       onSelectPart,
+      onPeelPart,
       onPlacePin,
       onDiagnostics,
       onPartsLoaded,
@@ -167,6 +179,7 @@ export const AnatomyViewport = React.forwardRef<AnatomyViewportHandle, AnatomyVi
           selectedPartId: latestRef.current.selectedPartId,
           hoveredPartId: hoveredPartRef.current,
           isolatedPartId: latestRef.current.isolatedPartId,
+          hiddenPartIds: latestRef.current.hiddenPartIds,
           clippingPlanes: activePlanes,
         });
       } else {
@@ -178,7 +191,8 @@ export const AnatomyViewport = React.forwardRef<AnatomyViewportHandle, AnatomyVi
           latestRef.current.selectedPartId,
           hoveredPartRef.current,
           latestRef.current.isolatedPartId,
-          activePlanes
+          activePlanes,
+          latestRef.current.hiddenPartIds
         );
       }
     };
@@ -478,6 +492,8 @@ export const AnatomyViewport = React.forwardRef<AnatomyViewportHandle, AnatomyVi
             [localPt.x, localPt.y, localPt.z],
             [res.normal.x, res.normal.y, res.normal.z]
           );
+        } else if (latestRef.current.peelMode) {
+          latestRef.current.onPeelPart?.(res.partId);
         } else {
           latestRef.current.onSelectPart(res.partId);
         }
@@ -513,6 +529,10 @@ export const AnatomyViewport = React.forwardRef<AnatomyViewportHandle, AnatomyVi
 
         if (builtRef.current && latestRef.current.animatePhysiology) {
           builtRef.current.animate(elapsed);
+          const animTheater = surgicalTheaterRef.current?.userData?.animateTheater as
+            | ((t: number) => void)
+            | undefined;
+          animTheater?.(elapsed);
         }
 
         renderer.render(scene, camera);
@@ -761,10 +781,10 @@ export const AnatomyViewport = React.forwardRef<AnatomyViewportHandle, AnatomyVi
       refreshVisuals();
     }, [clipAxis, clipOffset, clipFlip]);
 
-    // Update layers, render mode, explode, selection, isolation
+    // Update layers, render mode, explode, selection, isolation, peeled parts
     useEffect(() => {
       refreshVisuals();
-    }, [layers, renderMode, explodeAmount, selectedPartId, isolatedPartId]);
+    }, [layers, renderMode, explodeAmount, selectedPartId, isolatedPartId, hiddenPartIds]);
 
     // Sync camera from paired viewport if provided
     useEffect(() => {
@@ -899,7 +919,11 @@ export const AnatomyViewport = React.forwardRef<AnatomyViewportHandle, AnatomyVi
             <div className="font-semibold text-slate-900">{hoveredPart.name}</div>
             <div className="text-[11px] italic text-slate-500">{hoveredPart.latinName}</div>
             <div className="mt-1 text-[10px] font-medium text-sky-700">
-              {pinMode ? 'Nhấp để ghim chú thích tại điểm này' : 'Nhấp để xem chi tiết giải phẫu'}
+              {pinMode
+                ? 'Nhấp để ghim chú thích tại điểm này'
+                : peelMode
+                ? 'Dao mổ: Nhấp để bóc tách riêng bộ phận này'
+                : 'Nhấp để xem chi tiết giải phẫu'}
             </div>
           </div>
         )}

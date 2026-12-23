@@ -281,7 +281,8 @@ export function applyVisualStateToObject(
   selectedPartId: string | null,
   hoveredPartId: string | null,
   isolatedPartId: string | null,
-  clippingPlanes: THREE.Plane[]
+  clippingPlanes: THREE.Plane[],
+  hiddenPartIds?: Set<string>
 ): void {
   root.traverse((obj) => {
     if (!(obj instanceof THREE.Mesh)) return;
@@ -292,8 +293,9 @@ export function applyVisualStateToObject(
     const isSelected = selectedPartId === ud.partId;
     const isHovered = hoveredPartId === ud.partId;
     const isDimmedByIsolation = isolatedPartId !== null && isolatedPartId !== ud.partId;
+    const isPeeled = hiddenPartIds ? hiddenPartIds.has(ud.partId) : false;
 
-    obj.visible = layer.visible;
+    obj.visible = layer.visible && !isPeeled;
 
     if (ud.basePosition && ud.explodeDir) {
       obj.position.copy(ud.basePosition).addScaledVector(ud.explodeDir, explodeAmount * 0.55);

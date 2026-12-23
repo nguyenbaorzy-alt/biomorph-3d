@@ -250,8 +250,10 @@ export function buildVetAtlasSpecimen(
       appSystem: OrganSystemId;
       isSkin: boolean;
       basePos: THREE.Vector3;
+      baseScale: THREE.Vector3;
       explodeVec: THREE.Vector3;
       baseColor: THREE.Color;
+      physioKind: 'none' | 'heart' | 'lung' | 'gut';
     }
   >();
 
@@ -270,6 +272,7 @@ export function buildVetAtlasSpecimen(
     selectedPartId: null,
     hoveredPartId: null,
     isolatedPartId: null,
+    hiddenPartIds: new Set<string>(),
     clippingPlanes,
   };
 
@@ -282,6 +285,7 @@ export function buildVetAtlasSpecimen(
       selectedPartId,
       hoveredPartId,
       isolatedPartId,
+      hiddenPartIds,
       clippingPlanes: planes,
     } = params;
 
@@ -293,8 +297,9 @@ export function buildVetAtlasSpecimen(
       const isSelected = selectedPartId === info.partId;
       const isHovered = hoveredPartId === info.partId;
       const isIsolatedOut = isolatedPartId !== null && isolatedPartId !== info.partId;
+      const isPeeled = hiddenPartIds.has(info.partId);
 
-      mesh.visible = layer.visible && !isIsolatedOut;
+      mesh.visible = layer.visible && !isIsolatedOut && !isPeeled;
 
       mesh.position
         .copy(info.basePos)
@@ -464,13 +469,24 @@ export function buildVetAtlasSpecimen(
           if (explodeVec.lengthSq() < 0.0001) explodeVec.set(0, 0.3, 0);
 
           loadedMeshes.push(obj);
+          const nm = `${obj.name} ${partId}`.toLowerCase();
+          const physioKind: 'none' | 'heart' | 'lung' | 'gut' =
+            /(heart|cor\b)/.test(nm)
+              ? 'heart'
+              : /(lung|pulmo|diaphragm)/.test(nm)
+              ? 'lung'
+              : /(stomach|gaster|intestin|rumen|colon|jejun|caec)/.test(nm)
+              ? 'gut'
+              : 'none';
           meshMetaMap.set(obj, {
             partId,
             appSystem,
             isSkin: matKind === 'skin',
             basePos: obj.position.clone(),
+            baseScale: obj.scale.clone(),
             explodeVec,
             baseColor: new THREE.Color(matColor),
+            physioKind,
           });
         });
       }
@@ -490,8 +506,31 @@ export function buildVetAtlasSpecimen(
       const s = morphs.uniformScale ?? 1.0;
       root.scale.setScalar(s);
     },
-    animate: () => {
-      // Real CT/écorché meshes keep crisp anatomical precision
+    animate: (timeSec) => {
+      const hrHz = speciesKey === 'cat' ? 2.0 : speciesKey === 'dog' ? 1.45 : 0.95;
+      const beat = 1.0 + 0.068 * Math.pow(Math.max(0, Math.sin(timeSec * Math.PI * 2 * hrHz)), 4);
+      const breath = 1.0 + 0.048 * Math.sin(timeSec * 1.7);
+      const gutWave = 1.0 + 0.025 * Math.sin(timeSec * 2.3);
+
+      for (const mesh of loadedMeshes) {
+        const info = meshMetaMap.get(mesh);
+        if (!info || info.physioKind === 'none') continue;
+        if (info.physioKind === 'heart') {
+          mesh.scale.copy(info.baseScale).multiplyScalar(beat);
+        } else if (info.physioKind === 'lung') {
+          mesh.scale.set(
+            info.baseScale.x * breath,
+            info.baseScale.y * (1 + (breath - 1) * 0.5),
+            info.baseScale.z * breath
+          );
+        } else if (info.physioKind === 'gut') {
+          mesh.scale.set(
+            info.baseScale.x * gutWave,
+            info.baseScale.y * (2 - gutWave),
+            info.baseScale.z * gutWave
+          );
+        }
+      }
     },
     applyVisualState,
     getStats: () => {
