@@ -34,7 +34,15 @@ interface ControlSidebarProps {
   onToggleLayer: (id: OrganSystemId) => void;
   onLayerOpacity: (id: OrganSystemId, opacity: number) => void;
   onIsolateLayer: (id: OrganSystemId | null) => void;
-  onApplyLayerPreset: (preset: 'all' | 'skeleton' | 'xray_viscera' | 'neuro_vascular') => void;
+  onApplyLayerPreset: (
+    preset:
+      | 'all'
+      | 'cardiac_vascular'
+      | 'cardiac_valves'
+      | 'respiratory_only'
+      | 'skeleton'
+      | 'xray_viscera'
+  ) => void;
   renderMode: RenderMode;
   onRenderModeChange: (mode: RenderMode) => void;
   explodeAmount: number;
@@ -166,6 +174,28 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
                 </button>
                 <button
                   type="button"
+                  onClick={() => onApplyLayerPreset('cardiac_vascular')}
+                  className="rounded-lg border border-rose-200 bg-rose-50/70 px-2.5 py-1.5 text-left font-semibold text-rose-700 shadow-2xs hover:border-rose-400"
+                >
+                  Tim mạch &amp; Mạch
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onApplyLayerPreset('cardiac_valves')}
+                  className="col-span-2 rounded-lg border border-rose-300 bg-gradient-to-r from-rose-50 to-amber-50 px-2.5 py-1.5 text-left font-bold text-rose-800 shadow-2xs hover:border-rose-500"
+                  title="Bóc tự động thành tâm thất/tâm nhĩ để xem trực tiếp 4 van tim & cơ nhú đang đập"
+                >
+                  Mở buồng tim (Xem 4 Van tim &amp; Cơ nhú)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onApplyLayerPreset('respiratory_only')}
+                  className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-left font-medium text-slate-700 shadow-2xs hover:border-sky-400 hover:text-sky-700"
+                >
+                  Phổi &amp; Phế quản
+                </button>
+                <button
+                  type="button"
                   onClick={() => onApplyLayerPreset('skeleton')}
                   className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-left font-medium text-slate-700 shadow-2xs hover:border-sky-400 hover:text-sky-700"
                 >
@@ -174,16 +204,9 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
                 <button
                   type="button"
                   onClick={() => onApplyLayerPreset('xray_viscera')}
-                  className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-left font-medium text-slate-700 shadow-2xs hover:border-sky-400 hover:text-sky-700"
+                  className="col-span-2 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-left font-medium text-slate-700 shadow-2xs hover:border-sky-400 hover:text-sky-700"
                 >
-                  Nội tạng xuyên thấu
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onApplyLayerPreset('neuro_vascular')}
-                  className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-left font-medium text-slate-700 shadow-2xs hover:border-sky-400 hover:text-sky-700"
-                >
-                  Mạch &amp; Thần kinh
+                  Nội tạng xuyên thấu (X-Ray)
                 </button>
               </div>
             </div>

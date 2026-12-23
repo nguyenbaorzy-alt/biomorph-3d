@@ -17,7 +17,7 @@ export const REFERENCE_VIDEOS: ReferenceVideo[] = [
     title: 'The Movements Inside the Body (3D)',
     source: 'SciePro',
     category: 'human',
-    systems: ['circulatory', 'respiratory_visceral'],
+    systems: ['cardiac', 'respiratory', 'digestive'],
     description: 'Hoạt ảnh 3D nhịp tim bơm máu, phổi giãn nở và nhu động ruột bên trong cơ thể.',
   },
   {
@@ -71,7 +71,7 @@ export const REFERENCE_VIDEOS: ReferenceVideo[] = [
     title: 'The Layers of the Human Abdomen',
     source: 'Institute of Human Anatomy',
     category: 'human',
-    systems: ['integument', 'muscular', 'respiratory_visceral'],
+    systems: ['integument', 'muscular', 'digestive'],
     description: 'Cấu tạo các lớp thành bụng người từ ngoài vào khoang phúc mạc.',
   },
   {
@@ -80,7 +80,7 @@ export const REFERENCE_VIDEOS: ReferenceVideo[] = [
     title: 'What Your Internal Organs Look Like',
     source: 'Institute of Human Anatomy',
     category: 'human',
-    systems: ['respiratory_visceral', 'circulatory'],
+    systems: ['digestive', 'respiratory', 'cardiac'],
     description: 'Hình dạng, màu sắc và vị trí thực tế của nội tạng trong cơ thể người.',
   },
   {
@@ -89,7 +89,7 @@ export const REFERENCE_VIDEOS: ReferenceVideo[] = [
     title: 'Anatomy Masterclass: The Abdominal Cavity',
     source: 'Institute of Human Anatomy',
     category: 'human',
-    systems: ['respiratory_visceral'],
+    systems: ['digestive'],
     description: 'Giải thích chi tiết toàn bộ các cơ quan trong khoang bụng.',
   },
   {
@@ -107,7 +107,7 @@ export const REFERENCE_VIDEOS: ReferenceVideo[] = [
     title: 'Glass Dog Anatomy (Thorax & Abdomen)',
     source: 'UGA Educational Resources',
     category: 'animal',
-    systems: ['all', 'circulatory', 'respiratory_visceral'],
+    systems: ['all', 'cardiac', 'respiratory', 'digestive'],
     description: 'Mô phỏng 3D trong suốt vùng ngực và bụng của chó (ĐH Georgia).',
   },
   {
@@ -134,7 +134,7 @@ export const REFERENCE_VIDEOS: ReferenceVideo[] = [
     title: 'Anatomy & Valves of the Bovine Heart',
     source: 'Veterinary Anatomy',
     category: 'animal',
-    systems: ['circulatory'],
+    systems: ['cardiac', 'arterial'],
     description: 'Giải phẫu thực tế cấu trúc bên trong và 4 van tim của bò.',
   },
   {

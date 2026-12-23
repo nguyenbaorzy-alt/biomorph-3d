@@ -1,10 +1,16 @@
 export type OrganSystemId =
   | 'integument'
   | 'skeletal'
+  | 'connective'
   | 'muscular'
-  | 'circulatory'
-  | 'respiratory_visceral'
+  | 'cardiac'
+  | 'arterial'
+  | 'venous'
+  | 'respiratory'
+  | 'digestive'
+  | 'urinary'
   | 'nervous'
+  | 'endocrine_repro'
   | 'custom';
 
 export interface OrganSystemMeta {
@@ -121,4 +127,9 @@ export interface ViewportDiagnostics {
   triangleCount: number;
   activePartCount: number;
   fps: number;
+}
+
+export interface RaycastHitLayer {
+  partId: string;
+  distance: number;
 }

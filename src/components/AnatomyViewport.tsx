@@ -13,6 +13,7 @@ import {
   ClipAxis,
   LayerState,
   PostureMode,
+  RaycastHitLayer,
   RenderMode,
   SpecimenDefinition,
   SpecimenId,
@@ -45,6 +46,7 @@ interface AnatomyViewportProps {
   selectedPartId: string | null;
   isolatedPartId: string | null;
   hiddenPartIds: Set<string>;
+  passThroughTranslucent: boolean;
   animatePhysiology: boolean;
   pinMode: boolean;
   peelMode: boolean;
@@ -55,7 +57,7 @@ interface AnatomyViewportProps {
   activePinId: string | null;
   externalCameraPose?: CameraPose | null;
   onCameraChange?: (pose: CameraPose) => void;
-  onSelectPart: (partId: string | null) => void;
+  onSelectPart: (partId: string | null, hitsAtPoint?: RaycastHitLayer[]) => void;
   onPeelPart?: (partId: string) => void;
   onPlacePin: (partId: string, position: [number, number, number], normal: [number, number, number]) => void;
   onSelectPin: (pinId: string) => void;
@@ -79,6 +81,7 @@ export const AnatomyViewport = React.forwardRef<AnatomyViewportHandle, AnatomyVi
       selectedPartId,
       isolatedPartId,
       hiddenPartIds,
+      passThroughTranslucent,
       animatePhysiology,
       pinMode,
       peelMode,
@@ -130,6 +133,7 @@ export const AnatomyViewport = React.forwardRef<AnatomyViewportHandle, AnatomyVi
       selectedPartId,
       isolatedPartId,
       hiddenPartIds,
+      passThroughTranslucent,
       animatePhysiology,
       pinMode,
       peelMode,
@@ -152,6 +156,7 @@ export const AnatomyViewport = React.forwardRef<AnatomyViewportHandle, AnatomyVi
       selectedPartId,
       isolatedPartId,
       hiddenPartIds,
+      passThroughTranslucent,
       animatePhysiology,
       pinMode,
       peelMode,
@@ -180,6 +185,7 @@ export const AnatomyViewport = React.forwardRef<AnatomyViewportHandle, AnatomyVi
           hoveredPartId: hoveredPartRef.current,
           isolatedPartId: latestRef.current.isolatedPartId,
           hiddenPartIds: latestRef.current.hiddenPartIds,
+          passThroughTranslucent: latestRef.current.passThroughTranslucent,
           clippingPlanes: activePlanes,
         });
       } else {
@@ -360,6 +366,7 @@ export const AnatomyViewport = React.forwardRef<AnatomyViewportHandle, AnatomyVi
             partId: picked.partId,
             point: picked.point,
             normal: picked.normal,
+            allHits: picked.allHits,
             rect,
           };
         }
@@ -371,6 +378,14 @@ export const AnatomyViewport = React.forwardRef<AnatomyViewportHandle, AnatomyVi
           }
         });
         const hits = raycaster.intersectObjects(meshes, false);
+        const validHits: {
+          partId: string;
+          distance: number;
+          opacity: number;
+          point: THREE.Vector3;
+          normal: THREE.Vector3;
+        }[] = [];
+        const seen = new Set<string>();
         for (const hit of hits) {
           if (
             sliceHelperRef.current?.visible &&
@@ -379,22 +394,31 @@ export const AnatomyViewport = React.forwardRef<AnatomyViewportHandle, AnatomyVi
             continue;
           }
           const ud = hit.object.userData as Partial<AnatomyMeshUserData>;
-          if (!ud.partId) continue;
+          if (!ud.partId || seen.has(ud.partId)) continue;
+          seen.add(ud.partId);
           const hitMat = (hit.object as THREE.Mesh).material as THREE.MeshPhysicalMaterial | undefined;
-          if (ud.systemId === 'integument' && hitMat && hitMat.opacity < 0.48 && hits.length > 1) {
-            continue;
-          }
           const worldNormal = hit.face
             ? hit.face.normal.clone().transformDirection(hit.object.matrixWorld).normalize()
             : new THREE.Vector3(0, 1, 0);
-          return {
+          validHits.push({
             partId: ud.partId,
+            distance: hit.distance,
+            opacity: hitMat?.opacity ?? 1,
             point: hit.point.clone(),
             normal: worldNormal,
-            rect,
-          };
+          });
         }
-        return null;
+        if (validHits.length === 0) return null;
+        const chosen = latestRef.current.passThroughTranslucent
+          ? validHits.find((v) => v.opacity >= 0.55) ?? validHits[0]
+          : validHits[0];
+        return {
+          partId: chosen.partId,
+          point: chosen.point,
+          normal: chosen.normal,
+          allHits: validHits.slice(0, 12).map((v) => ({ partId: v.partId, distance: v.distance })),
+          rect,
+        };
       };
 
       const onPointerMove = (e: PointerEvent) => {
@@ -475,12 +499,12 @@ export const AnatomyViewport = React.forwardRef<AnatomyViewportHandle, AnatomyVi
           return;
         }
         const dist = Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y);
-        if (dist > 5) return;
+        if (dist > 8) return;
 
         const res = getHit(e.clientX, e.clientY);
         if (!res) {
-          if (!latestRef.current.pinMode) {
-            latestRef.current.onSelectPart(null);
+          if (!latestRef.current.pinMode && !latestRef.current.peelMode) {
+            latestRef.current.onSelectPart(null, []);
           }
           return;
         }
@@ -495,7 +519,7 @@ export const AnatomyViewport = React.forwardRef<AnatomyViewportHandle, AnatomyVi
         } else if (latestRef.current.peelMode) {
           latestRef.current.onPeelPart?.(res.partId);
         } else {
-          latestRef.current.onSelectPart(res.partId);
+          latestRef.current.onSelectPart(res.partId, res.allHits);
         }
       };
 
@@ -694,14 +718,14 @@ export const AnatomyViewport = React.forwardRef<AnatomyViewportHandle, AnatomyVi
           poseGroup.position.set(0, TABLE_TOP_Y + 0.135, 0.6);
         } else if (specId === 'vet_cat') {
           poseGroup.rotation.set(0, 0, Math.PI / 2);
-          poseGroup.position.set(0.28, TABLE_TOP_Y + 0.14, 0);
+          poseGroup.position.set(0.24, TABLE_TOP_Y + 0.12, 0);
         } else if (
           specId === 'vet_dog' ||
           specId === 'vet_cow' ||
           specId === 'vet_horse'
         ) {
           poseGroup.rotation.set(0, 0, Math.PI / 2);
-          poseGroup.position.set(0.42, TABLE_TOP_Y + 0.16, 0);
+          poseGroup.position.set(0.31, TABLE_TOP_Y + 0.135, 0);
         } else if (specId === 'avian') {
           poseGroup.rotation.set(0, 0, Math.PI / 2);
           poseGroup.position.set(0.38, TABLE_TOP_Y + 0.115, 0);
@@ -781,10 +805,18 @@ export const AnatomyViewport = React.forwardRef<AnatomyViewportHandle, AnatomyVi
       refreshVisuals();
     }, [clipAxis, clipOffset, clipFlip]);
 
-    // Update layers, render mode, explode, selection, isolation, peeled parts
+    // Update layers, render mode, explode, selection, isolation, peeled parts, pass-through
     useEffect(() => {
       refreshVisuals();
-    }, [layers, renderMode, explodeAmount, selectedPartId, isolatedPartId, hiddenPartIds]);
+    }, [
+      layers,
+      renderMode,
+      explodeAmount,
+      selectedPartId,
+      isolatedPartId,
+      hiddenPartIds,
+      passThroughTranslucent,
+    ]);
 
     // Sync camera from paired viewport if provided
     useEffect(() => {

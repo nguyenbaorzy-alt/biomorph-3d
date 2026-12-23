@@ -538,7 +538,7 @@ export function buildHumanSpecimen(
       veinMat()
     );
     heartPivot.add(hMesh, rightAtrium, pulmTrunk);
-    tagGroupMeshes(heartPivot, 'heart', 'circulatory', new THREE.Vector3(0.18, 0.1, 0.52));
+    tagGroupMeshes(heartPivot, 'heart', 'cardiac', new THREE.Vector3(0.18, 0.1, 0.52));
   }
 
   // 9. VASCULAR SYSTEM
@@ -606,7 +606,7 @@ export function buildHumanSpecimen(
       vMat
     );
     vascularPivot.add(vc);
-    tagGroupMeshes(vascularPivot, 'vascular', 'circulatory', new THREE.Vector3(-0.22, 0.08, 0.42));
+    tagGroupMeshes(vascularPivot, 'vascular', 'arterial', new THREE.Vector3(-0.22, 0.08, 0.42));
   }
 
   // 10. LOBULAR LUNGS & TRACHEA
@@ -641,7 +641,7 @@ export function buildHumanSpecimen(
       respPivot.add(lung);
       lungMeshes.push(lung);
     }
-    tagGroupMeshes(respPivot, 'respiratory', 'respiratory_visceral', new THREE.Vector3(0.32, 0.16, 0.3));
+    tagGroupMeshes(respPivot, 'respiratory', 'respiratory', new THREE.Vector3(0.32, 0.16, 0.3));
   }
 
   // 11. GLOSSY LIVER, STOMACH & INTESTINE
@@ -682,7 +682,7 @@ export function buildHumanSpecimen(
       digestMat()
     );
     digestPivot.add(gut);
-    tagGroupMeshes(digestPivot, 'digestive', 'respiratory_visceral', new THREE.Vector3(-0.28, -0.05, 0.4));
+    tagGroupMeshes(digestPivot, 'digestive', 'digestive', new THREE.Vector3(-0.28, -0.05, 0.4));
   }
 
   // 12. FOLDED CORTICAL BRAIN, CEREBELLUM & NERVE TRUNKS

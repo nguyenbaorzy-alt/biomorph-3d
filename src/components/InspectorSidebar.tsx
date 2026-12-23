@@ -20,7 +20,12 @@ import {
 } from 'lucide-react';
 import { REFERENCE_VIDEOS } from '../data/referenceVideos';
 import { HOMOLOGY_LABELS, ORGAN_SYSTEMS } from '../data/specimens';
-import { AnatomicalPartMeta, AnnotationPin, SpecimenDefinition } from '../types/anatomy';
+import {
+  AnatomicalPartMeta,
+  AnnotationPin,
+  RaycastHitLayer,
+  SpecimenDefinition,
+} from '../types/anatomy';
 
 export type RightTab = 'inspect' | 'pins' | 'compare' | 'quiz' | 'video';
 
@@ -35,6 +40,7 @@ interface InspectorSidebarProps {
   specimen: SpecimenDefinition;
   selectedPartId: string | null;
   isolatedPartId: string | null;
+  hitsAtCursor: RaycastHitLayer[];
   onSelectPart: (partId: string | null) => void;
   onFocusPart: (partId: string) => void;
   onToggleIsolatePart: (partId: string) => void;
@@ -62,6 +68,7 @@ export const InspectorSidebar: React.FC<InspectorSidebarProps> = ({
   specimen,
   selectedPartId,
   isolatedPartId,
+  hitsAtCursor,
   onSelectPart,
   onFocusPart,
   onToggleIsolatePart,
@@ -281,6 +288,48 @@ export const InspectorSidebar: React.FC<InspectorSidebarProps> = ({
                     </button>
                   </div>
                 </div>
+
+                {hitsAtCursor.length > 1 && (
+                  <div className="rounded-xl border border-cyan-200 bg-cyan-50/50 p-2.5">
+                    <div className="mb-1.5 text-[10px] font-bold uppercase tracking-wide text-cyan-800">
+                      Các lớp chồng tại điểm vừa nhấp ({hitsAtCursor.length})
+                    </div>
+                    <div className="max-h-36 space-y-1 overflow-y-auto">
+                      {hitsAtCursor.map((h, i) => {
+                        const hp = specimen.parts[h.partId];
+                        if (!hp) return null;
+                        const active = h.partId === selectedPart.id;
+                        return (
+                          <div
+                            key={`${h.partId}_${i}`}
+                            className={`flex items-center justify-between gap-1 rounded-md border px-2 py-1 text-[11px] ${
+                              active
+                                ? 'border-sky-400 bg-white font-semibold text-sky-800'
+                                : 'border-slate-200/80 bg-white/80 text-slate-700 hover:border-sky-300'
+                            }`}
+                          >
+                            <button
+                              type="button"
+                              onClick={() => onSelectPart(h.partId)}
+                              className="min-w-0 flex-1 truncate text-left"
+                              title={`${hp.name} (${hp.latinName})`}
+                            >
+                              {i + 1}. {hp.name}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => onPeelPart(h.partId)}
+                              className="shrink-0 rounded px-1.5 py-0.5 text-[10px] font-semibold text-rose-600 hover:bg-rose-50"
+                              title="Bóc riêng lớp này"
+                            >
+                              Bóc
+                            </button>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
 
                 <div className="grid grid-cols-1 gap-1.5">
                   {selectedPart.metrics.map((m) => (

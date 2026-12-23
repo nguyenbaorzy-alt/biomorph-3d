@@ -5,8 +5,10 @@ import {
   AnatomicalPartMeta,
   HomologyGroup,
   OrganSystemId,
+  RaycastHitLayer,
 } from '../../types/anatomy';
-import { BuiltSpecimen, VisualStateParams } from './types';
+import { DEFAULT_LAYER_STATE } from '../../data/specimens';
+import { BuiltSpecimen, RaycastPickResult, VisualStateParams } from './types';
 
 export type VetSpeciesKey = 'dog' | 'cat' | 'cow' | 'horse';
 
@@ -104,10 +106,10 @@ const TISSUE_FINISHES: Record<
   'bone' | 'muscle' | 'organ' | 'skin',
   { roughness: number; clearcoat?: number; clearcoatRoughness?: number; sheen?: number; sheenRoughness?: number }
 > = {
-  bone: { roughness: 0.86 },
-  muscle: { roughness: 0.68, sheen: 0.25, sheenRoughness: 0.6, clearcoat: 0.14, clearcoatRoughness: 0.4 },
-  organ: { roughness: 0.48, clearcoat: 0.35, clearcoatRoughness: 0.28 },
-  skin: { roughness: 0.88, sheen: 0.3, sheenRoughness: 0.9 },
+  bone: { roughness: 0.84 },
+  muscle: { roughness: 0.66, sheen: 0.25, sheenRoughness: 0.6, clearcoat: 0.16, clearcoatRoughness: 0.4 },
+  organ: { roughness: 0.42, clearcoat: 0.55, clearcoatRoughness: 0.22 },
+  skin: { roughness: 0.86, sheen: 0.3, sheenRoughness: 0.9 },
 };
 
 function createVetTissueMaterial(
@@ -166,7 +168,7 @@ function createVetTissueMaterial(
           diffuseColor.a *= mix(1.0, 0.18, pow(facing, 1.5));
           outgoingLight = mix(outgoingLight, diffuseColor.rgb * 0.9 + 0.08, pow(1.0 - facing, 2.0) * 0.6);
         }
-        outgoingLight = mix(outgoingLight, vec3(0.85, 0.62, 0.16), rim * pow(1.0 - facing, 2.8) * 0.8);
+        outgoingLight = mix(outgoingLight, vec3(0.85, 0.62, 0.16), rim * pow(1.0 - facing, 2.8) * 0.85);
         #include <opaque_fragment>`
       );
   };
@@ -183,22 +185,28 @@ function mapVetSysToApp(
   if (sys === 'integumentary') return { appSystem: 'integument', homology: 'integument' };
   if (sys === 'muscular') return { appSystem: 'muscular', homology: 'musculature' };
   if (sys === 'visceral') {
-    if (/(heart|cor|aorta|vena|arter|vein)/.test(s)) {
-      return {
-        appSystem: 'circulatory',
-        homology: s.includes('heart') || s.includes('cor') ? 'heart' : 'vascular',
-      };
+    if (/(heart|cor\b)/.test(s)) return { appSystem: 'cardiac', homology: 'heart' };
+    if (/(aorta|pulmonary-trunk|truncus|great-vessels|arter)/.test(s)) {
+      return { appSystem: 'arterial', homology: 'vascular' };
     }
-    if (/(brain|encephal|nerv|spinal|medulla|eye|ocul)/.test(s)) {
+    if (/(vena|vein|cavae|pulmonary-vein)/.test(s)) {
+      return { appSystem: 'venous', homology: 'vascular' };
+    }
+    if (/(brain|encephal|cerebr|cerebell|brainstem|nerv|spinal|medulla|eye|ocul)/.test(s)) {
       return { appSystem: 'nervous', homology: 'nervous' };
     }
     if (/(lung|pulm|trachea|larynx|diaphragm)/.test(s)) {
-      return { appSystem: 'respiratory_visceral', homology: 'respiratory' };
+      return { appSystem: 'respiratory', homology: 'respiratory' };
     }
-    return { appSystem: 'respiratory_visceral', homology: 'digestive' };
+    if (/(kidney|renes|urinary|bladder|vesica|ureter)/.test(s)) {
+      return { appSystem: 'urinary', homology: 'specialized' };
+    }
+    if (/(thyroid|prostate|uterus|ovaries|ovaria)/.test(s)) {
+      return { appSystem: 'endocrine_repro', homology: 'specialized' };
+    }
+    return { appSystem: 'digestive', homology: 'digestive' };
   }
 
-  // Skeletal homology
   if (/(skull|cranium|mandib|maxilla|crani)/.test(s)) return { appSystem: 'skeletal', homology: 'cranium' };
   if (/(vertebra|cervical|thoracic|lumbar|sacrum|caudal|atlas|axis)/.test(s)) {
     return { appSystem: 'skeletal', homology: 'spine' };
@@ -258,21 +266,14 @@ export function buildVetAtlasSpecimen(
   >();
 
   let lastVisual: VisualStateParams = {
-    layers: {
-      integument: { visible: true, opacity: 0.28 },
-      skeletal: { visible: true, opacity: 1 },
-      muscular: { visible: true, opacity: 0.45 },
-      circulatory: { visible: true, opacity: 1 },
-      respiratory_visceral: { visible: true, opacity: 0.92 },
-      nervous: { visible: true, opacity: 1 },
-      custom: { visible: true, opacity: 1 },
-    },
+    layers: DEFAULT_LAYER_STATE(),
     renderMode: 'shaded',
     explodeAmount: 0,
     selectedPartId: null,
     hoveredPartId: null,
     isolatedPartId: null,
     hiddenPartIds: new Set<string>(),
+    passThroughTranslucent: true,
     clippingPlanes,
   };
 
@@ -335,7 +336,6 @@ export function buildVetAtlasSpecimen(
     }
   };
 
-  // Async load vet-catalog + 4 GLB layers
   (async () => {
     try {
       const catalog = await loadVetCatalog();
@@ -343,7 +343,10 @@ export function buildVetAtlasSpecimen(
 
       const spCatalog = catalog.species[speciesKey];
       const partsMeta: Record<string, AnatomicalPartMeta> = {};
-      const meshToPartId = new Map<string, { partId: string; appSystem: OrganSystemId; color?: string; material?: 'bone' | 'muscle' | 'organ' | 'skin' }>();
+      const meshToPartId = new Map<
+        string,
+        { partId: string; appSystem: OrganSystemId; color?: string; material?: 'bone' | 'muscle' | 'organ' | 'skin' }
+      >();
 
       for (const st of spCatalog.structures) {
         const mapped = mapVetSysToApp(st.system, st.slug, st.nav);
@@ -361,7 +364,7 @@ export function buildVetAtlasSpecimen(
           pathologyOrVariation:
             st.pathologies.length > 0
               ? `Bệnh lý liên quan: ${st.pathologies.join(', ')}.`
-              : 'Hỗ trợ bóc tách từng lớp da -> cơ -> nội tạng -> xương và mặt cắt 3D.',
+              : 'Hỗ trợ bóc tách từng bộ phận, cô lập và cắt mặt phẳng 3D.',
           metrics: [
             { label: 'Danh pháp NAV', value: st.nav || '—' },
             { label: 'Phân vùng', value: st.region || st.system },
@@ -395,7 +398,6 @@ export function buildVetAtlasSpecimen(
       );
       if (disposed) return;
 
-      // Compute combined bounding box to normalize size onto dissection table cleanly
       const totalBox = new THREE.Box3();
       for (const { scene } of loadedScenes) {
         scene.updateMatrixWorld(true);
@@ -407,9 +409,11 @@ export function buildVetAtlasSpecimen(
       totalBox.getSize(size);
       totalBox.getCenter(center);
 
+      // Fit cleanly inside the 0.86m x 2.08m surgical bed WITHOUT hanging off edges
       const maxHoriz = Math.max(size.x, size.z, 0.001);
-      const targetLength = speciesKey === 'cat' ? 0.95 : 1.38;
-      const normScale = targetLength / maxHoriz;
+      const targetLen = speciesKey === 'cat' ? 0.92 : 1.38;
+      const maxAllowedHeight = 0.66;
+      const normScale = Math.min(targetLen / maxHoriz, maxAllowedHeight / Math.max(size.y, 0.001));
 
       normWrap.scale.setScalar(normScale);
       normWrap.position.set(
@@ -417,6 +421,7 @@ export function buildVetAtlasSpecimen(
         -totalBox.min.y * normScale,
         -center.z * normScale
       );
+      root.userData.fitHeight = size.y * normScale;
 
       const modelCenterLocal = new THREE.Vector3(center.x, center.y, center.z);
 
@@ -441,7 +446,7 @@ export function buildVetAtlasSpecimen(
               summary: `Thành phần lưới "${obj.name}" thuộc hệ ${sys.nameEn} (${spCatalog.binomial}).`,
               structureDetails: 'Dữ liệu lưới 3D thực tế từ Vet-Atlas.',
               speciesNotes: `Loài: ${spCatalog.binomial}.`,
-              pathologyOrVariation: 'Hỗ trợ chọn trực tiếp, tách rời và cắt mặt phẳng 3D.',
+              pathologyOrVariation: 'Hỗ trợ chọn trực tiếp, bóc tách và cắt mặt phẳng 3D.',
               metrics: [{ label: 'Tên mesh', value: obj.name }],
             };
           }
@@ -533,6 +538,58 @@ export function buildVetAtlasSpecimen(
       }
     },
     applyVisualState,
+    raycastPick: (raycaster, clipActive, clipPlane): RaycastPickResult | null => {
+      const visibleMeshes = loadedMeshes.filter((m) => m.visible);
+      if (visibleMeshes.length === 0) return null;
+
+      const hits = raycaster.intersectObjects(visibleMeshes, false);
+      const valid: {
+        partId: string;
+        distance: number;
+        opacity: number;
+        point: THREE.Vector3;
+        normal: THREE.Vector3;
+      }[] = [];
+
+      const seen = new Set<string>();
+      for (const h of hits) {
+        if (clipActive && clipPlane.distanceToPoint(h.point) < -0.001) continue;
+        const mesh = h.object as THREE.Mesh;
+        const info = meshMetaMap.get(mesh);
+        if (!info || seen.has(info.partId)) continue;
+        seen.add(info.partId);
+        const mat = mesh.material as THREE.MeshPhysicalMaterial;
+        const worldNorm = h.face
+          ? h.face.normal.clone().transformDirection(mesh.matrixWorld).normalize()
+          : new THREE.Vector3(0, 1, 0);
+        valid.push({
+          partId: info.partId,
+          distance: h.distance,
+          opacity: mat.opacity,
+          point: h.point.clone(),
+          normal: worldNorm,
+        });
+      }
+
+      if (valid.length === 0) return null;
+
+      const passThrough = lastVisual.passThroughTranslucent;
+      const chosen = passThrough
+        ? valid.find((v) => v.opacity >= 0.55) ?? valid[0]
+        : valid[0];
+
+      const allHits: RaycastHitLayer[] = valid.slice(0, 12).map((v) => ({
+        partId: v.partId,
+        distance: v.distance,
+      }));
+
+      return {
+        partId: chosen.partId,
+        point: chosen.point,
+        normal: chosen.normal,
+        allHits,
+      };
+    },
     getStats: () => {
       let tri = 0;
       for (const m of loadedMeshes) {

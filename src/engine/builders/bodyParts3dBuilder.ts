@@ -4,7 +4,11 @@ import {
   AnatomicalPartMeta,
   HomologyGroup,
   OrganSystemId,
+  RaycastHitLayer,
 } from '../../types/anatomy';
+import { DEFAULT_LAYER_STATE } from '../../data/specimens';
+import { createAnatomyMaterial } from '../materials';
+import { createOrganBlob } from './geometryHelpers';
 import { BuiltSpecimen, RaycastPickResult, VisualStateParams } from './types';
 
 type BpSystemId =
@@ -48,62 +52,72 @@ interface BpAtlas {
 
 const BP_SYSTEM_COLORS: Record<BpSystemId, string> = {
   skeletal: '#ebe3d3',
-  muscular: '#a84042',
-  cardiac: '#bd2634',
+  muscular: '#b33f46',
+  cardiac: '#cf2338',
   sensory: '#b0c8ce',
-  arterial: '#cc3538',
-  venous: '#3c6ea8',
-  nervous: '#e2bd56',
-  respiratory: '#d48d96',
-  digestive: '#bd7c63',
-  urinary: '#b47961',
-  lymphatic: '#879f7c',
-  endocrine: '#c5a09a',
-  reproductive: '#bda098',
-  integumentary: '#d4ad96',
-  connective: '#aec3bb',
+  arterial: '#db2b39',
+  venous: '#336db5',
+  nervous: '#e3bb4f',
+  respiratory: '#df9199',
+  digestive: '#c47b60',
+  urinary: '#b47158',
+  lymphatic: '#87a87c',
+  endocrine: '#c99b94',
+  reproductive: '#bd9a92',
+  integumentary: '#d6b09a',
+  connective: '#9dc2b5',
 };
 
 const BP_SYSTEM_FINISH: Record<BpSystemId, { roughness: number; clearcoat: number; sheen: number }> = {
   skeletal: { roughness: 0.78, clearcoat: 0.06, sheen: 0 },
   connective: { roughness: 0.65, clearcoat: 0.12, sheen: 0.15 },
-  muscular: { roughness: 0.58, clearcoat: 0.25, sheen: 0.3 },
-  cardiac: { roughness: 0.26, clearcoat: 0.78, sheen: 0 },
-  arterial: { roughness: 0.34, clearcoat: 0.55, sheen: 0 },
-  venous: { roughness: 0.36, clearcoat: 0.5, sheen: 0 },
-  nervous: { roughness: 0.45, clearcoat: 0.32, sheen: 0 },
-  respiratory: { roughness: 0.46, clearcoat: 0.4, sheen: 0 },
-  digestive: { roughness: 0.38, clearcoat: 0.62, sheen: 0 },
-  urinary: { roughness: 0.36, clearcoat: 0.58, sheen: 0 },
+  muscular: { roughness: 0.56, clearcoat: 0.25, sheen: 0.3 },
+  cardiac: { roughness: 0.24, clearcoat: 0.82, sheen: 0 },
+  arterial: { roughness: 0.32, clearcoat: 0.55, sheen: 0 },
+  venous: { roughness: 0.34, clearcoat: 0.5, sheen: 0 },
+  nervous: { roughness: 0.44, clearcoat: 0.35, sheen: 0 },
+  respiratory: { roughness: 0.44, clearcoat: 0.42, sheen: 0 },
+  digestive: { roughness: 0.36, clearcoat: 0.65, sheen: 0 },
+  urinary: { roughness: 0.36, clearcoat: 0.6, sheen: 0 },
   lymphatic: { roughness: 0.52, clearcoat: 0.22, sheen: 0 },
   endocrine: { roughness: 0.42, clearcoat: 0.45, sheen: 0 },
   reproductive: { roughness: 0.45, clearcoat: 0.4, sheen: 0 },
   sensory: { roughness: 0.32, clearcoat: 0.6, sheen: 0 },
-  integumentary: { roughness: 0.85, clearcoat: 0.05, sheen: 0.35 },
+  integumentary: { roughness: 0.84, clearcoat: 0.05, sheen: 0.35 },
 };
 
 const BP_TO_APP_SYSTEM: Record<BpSystemId, OrganSystemId> = {
   integumentary: 'integument',
   skeletal: 'skeletal',
-  connective: 'skeletal',
+  connective: 'connective',
   muscular: 'muscular',
-  cardiac: 'circulatory',
-  arterial: 'circulatory',
-  venous: 'circulatory',
-  lymphatic: 'circulatory',
-  respiratory: 'respiratory_visceral',
-  digestive: 'respiratory_visceral',
-  urinary: 'respiratory_visceral',
-  reproductive: 'respiratory_visceral',
-  endocrine: 'respiratory_visceral',
+  cardiac: 'cardiac',
+  arterial: 'arterial',
+  venous: 'venous',
+  respiratory: 'respiratory',
+  digestive: 'digestive',
+  urinary: 'urinary',
   nervous: 'nervous',
   sensory: 'nervous',
+  lymphatic: 'endocrine_repro',
+  endocrine: 'endocrine_repro',
+  reproductive: 'endocrine_repro',
 };
+
+// Reclassify parts misassigned in upstream atlas.json (brain ventricles & heart papillary muscles)
+const BRAIN_VENTRICLE_IDS = new Set(['FJ1730', 'FJ1731', 'FJ1752', 'FJ1767', 'FJ1814']);
+const PAPILLARY_HEART_IDS = new Set(['FJ2418', 'FJ2419', 'FJ2429', 'FJ2430', 'FJ2437']);
+
+function resolveTrueBpSystem(p: BpPart): BpSystemId {
+  if (BRAIN_VENTRICLE_IDS.has(p.id)) return 'nervous';
+  if (PAPILLARY_HEART_IDS.has(p.id)) return 'cardiac';
+  return p.system;
+}
 
 const BP_SYSTEM_VI_DESC: Record<BpSystemId, string> = {
   skeletal: 'Hệ xương (BodyParts3D)',
   muscular: 'Hệ cơ vân (BodyParts3D)',
-  cardiac: 'Tim & màng tim (BodyParts3D)',
+  cardiac: 'Tim, Van tim & Cơ nhú (BodyParts3D)',
   arterial: 'Hệ động mạch (BodyParts3D)',
   venous: 'Hệ tĩnh mạch (BodyParts3D)',
   nervous: 'Hệ thần kinh (BodyParts3D)',
@@ -121,7 +135,7 @@ const BP_SYSTEM_VI_DESC: Record<BpSystemId, string> = {
 function inferHomology(name: string, sys: BpSystemId): HomologyGroup {
   const n = name.toLowerCase();
   if (sys === 'integumentary') return 'integument';
-  if (sys === 'cardiac' || n.includes('heart') || n.includes('ventricle') || n.includes('atrium')) return 'heart';
+  if (sys === 'cardiac' || n.includes('heart') || n.includes('mitral') || n.includes('tricuspid') || n.includes('aortic valve') || n.includes('pulmonary valve')) return 'heart';
   if (sys === 'arterial' || sys === 'venous' || n.includes('aorta') || n.includes('vena cava')) return 'vascular';
   if (sys === 'respiratory' || n.includes('lung') || n.includes('trachea') || n.includes('bronch')) return 'respiratory';
   if (sys === 'digestive' || n.includes('liver') || n.includes('stomach') || n.includes('intestin')) return 'digestive';
@@ -166,34 +180,29 @@ function loadAtlasJson(): Promise<BpAtlas> {
   return cachedAtlasPromise;
 }
 
-function pediatricTransformPoint(x: number, y: number, z: number): [number, number, number] {
-  // Anatomically accurate pediatric transformation on BodyParts3D coordinates (adult height ~1.73m -> child ~1.18m):
-  // - Larger head/cranium relative to body (~1:4.3 vs 1:7.5)
-  // - Shorter legs (0.64x) & slightly narrower pelvis/shoulders
-  const nx =
-    y >= 1.48
-      ? x * 1.16
-      : y >= 0.85
-      ? x * 0.86
-      : x * 0.84;
-
+export function pediatricTransformPoint(x: number, y: number, z: number): [number, number, number] {
+  const nx = y >= 1.48 ? x * 1.16 : y >= 0.85 ? x * 0.86 : x * 0.84;
   let ny: number;
-  if (y < 0.85) {
-    ny = y * 0.635; // 0 -> 0.54
-  } else if (y < 1.48) {
-    ny = 0.54 + (y - 0.85) * 0.68; // 0.54 -> 0.968
-  } else {
-    ny = 0.968 + (y - 1.48) * 0.86; // 0.968 -> 1.183
-  }
-
-  const nz =
-    y >= 1.48
-      ? z * 1.16
-      : y >= 0.85
-      ? z * 0.92
-      : z * 0.86;
-
+  if (y < 0.85) ny = y * 0.635;
+  else if (y < 1.48) ny = 0.54 + (y - 0.85) * 0.68;
+  else ny = 0.968 + (y - 1.48) * 0.86;
+  const nz = y >= 1.48 ? z * 1.16 : y >= 0.85 ? z * 0.92 : z * 0.86;
   return [nx, ny, nz];
+}
+
+// Shared DoubleSide pick material so thin valves/vessels/inner chambers ALWAYS hit cleanly
+const SHARED_PICK_MAT = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide });
+
+interface ParenchymaItem {
+  id: string;
+  system: OrganSystemId;
+  mesh: THREE.Mesh;
+  basePos: THREE.Vector3;
+  baseScale: THREE.Vector3;
+  explodeDir: THREE.Vector3;
+  baseOpacity: number;
+  bounds: THREE.Box3;
+  kind: 'lung' | 'liver';
 }
 
 export function buildBodyParts3DSpecimen(
@@ -220,6 +229,7 @@ export function buildBodyParts3DSpecimen(
   let selectedData: Uint8Array | null = null;
 
   const partIdToIndex = new Map<string, number>();
+  const trueSystemByIdx: BpSystemId[] = [];
   const centers: THREE.Vector3[] = [];
   const bounds: THREE.Box3[] = [];
   const pickers: (THREE.Mesh | undefined)[] = [];
@@ -228,38 +238,119 @@ export function buildBodyParts3DSpecimen(
 
   const uTime = { value: 0 };
   const heartCenterPt = isJuv
-    ? pediatricTransformPoint(0.02, 1.24, 0.03)
-    : [0.02, 1.24, 0.03];
+    ? pediatricTransformPoint(0.021, 1.305, 0.024)
+    : [0.021, 1.305, 0.024];
   const chestCenterPt = isJuv
-    ? pediatricTransformPoint(0.0, 1.26, 0.0)
-    : [0.0, 1.26, 0.0];
+    ? pediatricTransformPoint(0.004, 1.26, 0.0)
+    : [0.004, 1.26, 0.0];
   const uHeartCenter = { value: new THREE.Vector3(...heartCenterPt) };
   const uChestCenter = { value: new THREE.Vector3(...chestCenterPt) };
   const uHeartHz = { value: isJuv ? 1.75 : 1.2 };
 
+  // Sculpted Lung & Liver Parenchyma Envelopes (filling anatomical gaps in BodyParts3D)
+  const parenchymaItems: ParenchymaItem[] = [];
+  const createParenchymaShells = () => {
+    const lungMatR = createAnatomyMaterial('lung', clippingPlanes);
+    lungMatR.opacity = 0.52;
+    lungMatR.transparent = true;
+    lungMatR.depthWrite = false;
+    const lungMatL = createAnatomyMaterial('lung', clippingPlanes);
+    lungMatL.opacity = 0.52;
+    lungMatL.transparent = true;
+    lungMatL.depthWrite = false;
+    const liverMat = createAnatomyMaterial('liver', clippingPlanes);
+    liverMat.opacity = 0.62;
+    liverMat.transparent = true;
+    liverMat.depthWrite = false;
+
+    const rCenter = isJuv ? pediatricTransformPoint(-0.062, 1.26, -0.002) : [-0.062, 1.26, -0.002];
+    const lCenter = isJuv ? pediatricTransformPoint(0.072, 1.31, -0.001) : [0.072, 1.31, -0.001];
+    const livCenter = isJuv ? pediatricTransformPoint(-0.032, 1.18, 0.022) : [-0.032, 1.18, 0.022];
+
+    const lungRGeo = createOrganBlob(
+      isJuv ? 0.056 : 0.066,
+      isJuv ? 0.11 : 0.165,
+      isJuv ? 0.068 : 0.076,
+      24,
+      (v) => {
+        if (v.y < -0.04) v.x *= 1.14;
+        if (v.y > 0.06) v.x *= 0.72;
+      }
+    );
+    const lungLGeo = createOrganBlob(
+      isJuv ? 0.05 : 0.058,
+      isJuv ? 0.092 : 0.135,
+      isJuv ? 0.066 : 0.074,
+      24,
+      (v) => {
+        if (v.x < 0 && v.y < 0.02) v.x *= 0.62; // cardiac notch for heart
+        if (v.y > 0.05) v.x *= 0.74;
+      }
+    );
+    const liverGeo = createOrganBlob(
+      isJuv ? 0.088 : 0.104,
+      isJuv ? 0.052 : 0.074,
+      isJuv ? 0.064 : 0.076,
+      24,
+      (v) => {
+        if (v.x > 0) v.y *= 0.58; // tapers across left lobe
+        if (v.y < 0) v.z *= 0.88;
+      }
+    );
+
+    const meshR = new THREE.Mesh(lungRGeo, lungMatR);
+    meshR.position.set(rCenter[0], rCenter[1], rCenter[2]);
+    const meshL = new THREE.Mesh(lungLGeo, lungMatL);
+    meshL.position.set(lCenter[0], lCenter[1], lCenter[2]);
+    const meshLiv = new THREE.Mesh(liverGeo, liverMat);
+    meshLiv.position.set(livCenter[0], livCenter[1], livCenter[2]);
+
+    scaleGroup.add(meshR, meshL, meshLiv);
+    geometriesToDispose.push(lungRGeo, lungLGeo, liverGeo);
+
+    const register = (
+      id: string,
+      system: OrganSystemId,
+      mesh: THREE.Mesh,
+      explodeDir: THREE.Vector3,
+      baseOpacity: number,
+      kind: 'lung' | 'liver'
+    ) => {
+      mesh.updateMatrixWorld(true);
+      const b = new THREE.Box3().setFromObject(mesh);
+      parenchymaItems.push({
+        id,
+        system,
+        mesh,
+        basePos: mesh.position.clone(),
+        baseScale: mesh.scale.clone(),
+        explodeDir,
+        baseOpacity,
+        bounds: b,
+        kind,
+      });
+    };
+
+    register('SYN_RIGHT_LUNG', 'respiratory', meshR, new THREE.Vector3(-0.35, 0.1, 0.25), 0.52, 'lung');
+    register('SYN_LEFT_LUNG', 'respiratory', meshL, new THREE.Vector3(0.35, 0.1, 0.25), 0.52, 'lung');
+    register('SYN_LIVER_PARENCHYMA', 'digestive', meshLiv, new THREE.Vector3(-0.28, -0.05, 0.35), 0.62, 'liver');
+  };
+  createParenchymaShells();
+
   let lastVisualParams: VisualStateParams = {
-    layers: {
-      integument: { visible: true, opacity: 0.22 },
-      skeletal: { visible: true, opacity: 1 },
-      muscular: { visible: true, opacity: 0.45 },
-      circulatory: { visible: true, opacity: 1 },
-      respiratory_visceral: { visible: true, opacity: 0.92 },
-      nervous: { visible: true, opacity: 1 },
-      custom: { visible: true, opacity: 1 },
-    },
+    layers: DEFAULT_LAYER_STATE(),
     renderMode: 'shaded',
     explodeAmount: 0,
     selectedPartId: null,
     hoveredPartId: null,
     isolatedPartId: null,
     hiddenPartIds: new Set<string>(),
+    passThroughTranslucent: true,
     clippingPlanes,
   };
 
   const applyCurrentState = (params: VisualStateParams) => {
     lastVisualParams = params;
-    if (!atlasData || !partTexture || !selectionTexture || !partData || !selectedData) return;
-
     const {
       layers,
       renderMode,
@@ -271,13 +362,39 @@ export function buildBodyParts3DSpecimen(
       clippingPlanes: planes,
     } = params;
 
-    // Update per-system materials (opacity, wireframe, ghost, clippingPlanes)
+    // Update synthetic lung & liver parenchyma shells
+    for (const item of parenchymaItems) {
+      const layer = layers[item.system] ?? { visible: true, opacity: 1 };
+      const isSelected = selectedPartId === item.id;
+      const isHovered = hoveredPartId === item.id;
+      const isIsoOut = isolatedPartId !== null && isolatedPartId !== item.id;
+      const isPeeled = hiddenPartIds.has(item.id);
+
+      item.mesh.visible = layer.visible && !isIsoOut && !isPeeled;
+      item.mesh.position.copy(item.basePos).addScaledVector(item.explodeDir, explodeAmount * 0.65);
+
+      const mat = item.mesh.material as THREE.MeshPhysicalMaterial;
+      mat.clippingPlanes = planes;
+      mat.wireframe = renderMode === 'wireframe';
+      let eff = layer.opacity * item.baseOpacity;
+      if (renderMode === 'xray') eff = Math.min(eff, 0.24);
+      if (isSelected) eff = Math.max(eff, 0.78);
+      mat.opacity = Math.max(0.05, Math.min(0.95, eff));
+      mat.transparent = mat.opacity < 0.98;
+      mat.emissive.setHex(isSelected ? 0xd97706 : isHovered ? 0x0284c7 : 0x000000);
+      mat.emissiveIntensity = isSelected ? 0.45 : isHovered ? 0.3 : 0;
+      mat.needsUpdate = true;
+    }
+
+    if (!atlasData || !partTexture || !selectionTexture || !partData || !selectedData) return;
+
+    // Update per-system materials
     materialsBySystem.forEach((mat, bpSys) => {
       const appSys = BP_TO_APP_SYSTEM[bpSys];
       const layer = layers[appSys] ?? { visible: true, opacity: 1 };
       let effOpacity = layer.opacity;
       if (renderMode === 'xray') {
-        effOpacity = Math.min(effOpacity, bpSys === 'cardiac' || bpSys === 'arterial' ? 0.65 : 0.24);
+        effOpacity = Math.min(effOpacity, bpSys === 'cardiac' || bpSys === 'arterial' ? 0.72 : 0.24);
       }
       if (bpSys === 'integumentary') {
         effOpacity = Math.min(effOpacity, layer.opacity);
@@ -293,11 +410,12 @@ export function buildBodyParts3DSpecimen(
     });
 
     const systemList = Object.keys(BP_SYSTEM_COLORS) as BpSystemId[];
-    const bodyCenter = new THREE.Vector3(0, 0.88, 0);
+    const bodyCenter = isJuv ? new THREE.Vector3(0, 0.62, 0) : new THREE.Vector3(0, 0.88, 0);
 
     for (let i = 0; i < atlasData.parts.length; i++) {
       const p = atlasData.parts[i];
-      const appSys = BP_TO_APP_SYSTEM[p.system];
+      const trueSys = trueSystemByIdx[i] ?? p.system;
+      const appSys = BP_TO_APP_SYSTEM[trueSys];
       const layer = layers[appSys] ?? { visible: true, opacity: 1 };
       const isSelected = selectedPartId === p.id;
       const isHovered = hoveredPartId === p.id;
@@ -307,20 +425,16 @@ export function buildBodyParts3DSpecimen(
         isVisible = false;
       }
 
-      // Smooth radial + anatomical-system explosion offset
       let dx = 0;
       let dy = 0;
       let dz = 0;
       if (explodeAmount > 0.001) {
-        const sysIdx = systemList.indexOf(p.system);
+        const sysIdx = systemList.indexOf(trueSys);
         const angle = (sysIdx / systemList.length) * Math.PI * 2;
         const c = centers[i];
-        const radialX = (c.x - bodyCenter.x) * 1.4 + Math.sin(angle) * 0.42;
-        const radialY = (c.y - bodyCenter.y) * 0.35;
-        const radialZ = (c.z - bodyCenter.z) * 1.4 + Math.cos(angle) * 0.42;
-        dx = radialX * explodeAmount;
-        dy = radialY * explodeAmount;
-        dz = radialZ * explodeAmount;
+        dx = ((c.x - bodyCenter.x) * 1.4 + Math.sin(angle) * 0.42) * explodeAmount;
+        dy = (c.y - bodyCenter.y) * 0.35 * explodeAmount;
+        dz = ((c.z - bodyCenter.z) * 1.4 + Math.cos(angle) * 0.42) * explodeAmount;
       }
 
       partData[i * 4 + 0] = dx;
@@ -343,7 +457,7 @@ export function buildBodyParts3DSpecimen(
     selectionTexture.needsUpdate = true;
   };
 
-  // Start streaming BodyParts3D chunks asynchronously
+  // Stream BodyParts3D chunks
   (async () => {
     try {
       const atlas = await loadAtlasJson();
@@ -364,9 +478,64 @@ export function buildBodyParts3DSpecimen(
       selectionTexture.magFilter = THREE.NearestFilter;
       selectionTexture.needsUpdate = true;
 
-      const builtPartsMeta: Record<string, AnatomicalPartMeta> = {};
+      const builtPartsMeta: Record<string, AnatomicalPartMeta> = {
+        SYN_RIGHT_LUNG: {
+          id: 'SYN_RIGHT_LUNG',
+          homologyGroup: 'respiratory',
+          name: 'Nhu mô Phổi phải (3 thùy — Right lung)',
+          latinName: 'Pulmo dexter (Lobus superior, medius, inferior)',
+          system: 'respiratory',
+          summary:
+            'Phổi phải gồm 3 thùy (trên, giữa, dưới) bao bọc cây phế quản phân thùy và động/tĩnh mạch phổi BodyParts3D bên trong.',
+          structureDetails:
+            'Hiển thị bán trong suốt để quan sát đồng thời nhu mô phổi và cây phế quản bên trong; bấm "Bóc ra" để bóc lớp nhu mô lộ toàn bộ cây phế quản.',
+          speciesNotes: 'Bổ sung nhu mô bao bọc hoàn chỉnh dữ liệu cây phế quản BodyParts3D.',
+          pathologyOrVariation: 'Hỗ trợ mặt cắt 3D, bóc tách riêng lẻ và hô hấp giãn nở theo thời gian thực.',
+          metrics: [
+            { label: 'Phân thùy', value: '3 thùy (Trên · Giữa · Dưới)' },
+            { label: 'Cây phế quản', value: '10 phân thùy bên trong' },
+          ],
+        },
+        SYN_LEFT_LUNG: {
+          id: 'SYN_LEFT_LUNG',
+          homologyGroup: 'respiratory',
+          name: 'Nhu mô Phổi trái (2 thùy & Khuyết tim — Left lung)',
+          latinName: 'Pulmo sinister (Incisura cardiaca)',
+          system: 'respiratory',
+          summary:
+            'Phổi trái gồm 2 thùy (trên, dưới) có khuyết tim ôm lấy thất trái và mỏm tim.',
+          structureDetails:
+            'Có thể làm mờ hoặc dùng Dao mổ bóc tách rời để quan sát tim, van tim và phế quản gốc trái.',
+          speciesNotes: 'Thể tích nhỏ hơn phổi phải ~10% để nhường chỗ cho tim lệch trái.',
+          pathologyOrVariation: 'Giãn nở đồng bộ với nhịp thở sinh lý.',
+          metrics: [
+            { label: 'Phân thùy', value: '2 thùy + Lưỡi phổi (Lingula)' },
+            { label: 'Đặc điểm', value: 'Khuyết tim (Cardiac notch)' },
+          ],
+        },
+        SYN_LIVER_PARENCHYMA: {
+          id: 'SYN_LIVER_PARENCHYMA',
+          homologyGroup: 'digestive',
+          name: 'Nhu mô Gan toàn phần (Thùy phải & Trái — Liver)',
+          latinName: 'Hepar (Lobus dexter et sinister)',
+          system: 'digestive',
+          summary:
+            'Nhu mô gan đầy đủ nằm dưới vòm hoành phải, bao bọc hệ đường mật trong gan và tĩnh mạch cửa BodyParts3D.',
+          structureDetails:
+            'Bán trong suốt để thấy cây đường mật và túi mật bên trong; dùng Dao mổ bóc tách để xem trực tiếp hệ mạch cửa gan.',
+          speciesNotes: 'Tạng đặc lớn nhất trong khoang bụng.',
+          pathologyOrVariation: 'Có thể bóc rời hoặc cắt lát theo 3 mặt phẳng.',
+          metrics: [
+            { label: 'Phân thùy chính', value: 'Thùy phải · Thùy trái · Thùy đuôi' },
+            { label: 'Khối lượng', value: isJuv ? '~550–750 g' : '~1.400–1.600 g' },
+          ],
+        },
+      };
 
       atlas.parts.forEach((p, idx) => {
+        const trueSys = resolveTrueBpSystem(p);
+        trueSystemByIdx[idx] = trueSys;
+
         const minPt = isJuv
           ? pediatricTransformPoint(p.bounds[0][0], p.bounds[0][1], p.bounds[0][2])
           : p.bounds[0];
@@ -389,23 +558,25 @@ export function buildBodyParts3DSpecimen(
         bounds[idx] = b;
         centers[idx] = b.getCenter(new THREE.Vector3());
 
-        const appSys = BP_TO_APP_SYSTEM[p.system];
+        const appSys = BP_TO_APP_SYSTEM[trueSys];
         const sizeVec = b.getSize(new THREE.Vector3());
         builtPartsMeta[p.id] = {
           id: p.id,
-          homologyGroup: inferHomology(p.name, p.system),
+          homologyGroup: inferHomology(p.name, trueSys),
           name: p.name,
-          latinName: `${p.conceptId} · ${p.system}`,
+          latinName: `${p.conceptId} · ${trueSys}`,
           system: appSys,
-          summary: `Cấu trúc giải phẫu thực tế "${p.name}" thuộc ${BP_SYSTEM_VI_DESC[p.system]}.`,
-          structureDetails: `Dữ liệu lưới quét y khoa BodyParts3D 4.0 (${(p.indexCount / 3).toLocaleString()} tam giác, ${p.vertexCount.toLocaleString()} đỉnh).`,
+          summary: `Cấu trúc giải phẫu "${p.name}" thuộc ${BP_SYSTEM_VI_DESC[trueSys]}.`,
+          structureDetails: `Dữ liệu lưới quét y khoa BodyParts3D 4.0 (${Math.round(p.indexCount / 3).toLocaleString()} tam giác, ${p.vertexCount.toLocaleString()} đỉnh).`,
           speciesNotes:
-            'Mô hình người trưởng thành chuẩn giải phẫu từ dự án BodyParts3D / human-atlas (CC BY 4.0).',
+            isJuv
+              ? 'Biến thể giải phẫu Nhi khoa biến đổi tỷ lệ từ bộ BodyParts3D 4.0.'
+              : 'Mô hình người trưởng thành chuẩn giải phẫu BodyParts3D 4.0 (CC BY 4.0).',
           pathologyOrVariation:
-            'Hỗ trợ bóc tách riêng lẻ, cô lập khối, mặt cắt 3D và tách rời từng cấu trúc trong tổng số 2.234 bộ phận.',
+            'Hỗ trợ bóc tách riêng từng bộ phận, cô lập khối, cắt lớp 3D và kiểm tra độ sâu nhiều lớp.',
           metrics: [
             { label: 'Mã BodyParts3D', value: p.conceptId },
-            { label: 'Hệ chi tiết', value: p.system },
+            { label: 'Hệ giải phẫu', value: trueSys },
             { label: 'Số tam giác', value: Math.round(p.indexCount / 3).toLocaleString() },
             {
               label: 'Kích thước hộp (cm)',
@@ -415,7 +586,6 @@ export function buildBodyParts3DSpecimen(
         };
       });
 
-      // Create batched shader material per BodyParts3D system
       (Object.keys(BP_SYSTEM_COLORS) as BpSystemId[]).forEach((sys) => {
         const fin = BP_SYSTEM_FINISH[sys];
         const mat = new THREE.MeshPhysicalMaterial({
@@ -428,7 +598,7 @@ export function buildBodyParts3DSpecimen(
           sheenColor: new THREE.Color('#ffd8d8'),
           side: THREE.DoubleSide,
           transparent: sys === 'integumentary',
-          opacity: sys === 'integumentary' ? 0.22 : 1,
+          opacity: sys === 'integumentary' ? 0.2 : 1,
           depthWrite: sys !== 'integumentary',
           clippingPlanes,
           clipShadows: true,
@@ -482,8 +652,8 @@ export function buildBodyParts3DSpecimen(
           shader.fragmentShader = shader.fragmentShader.replace(
             '#include <color_fragment>',
             `#include <color_fragment>
-             diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.22, 0.78, 0.96), partHovered * 0.45);
-             diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.92, 0.65, 0.16), partSelected * 0.72);`
+             diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.08, 0.72, 0.96), partHovered * 0.48);
+             diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.92, 0.58, 0.08), partSelected * 0.75);`
           );
           shader.fragmentShader = shader.fragmentShader.replace(
             '#include <opaque_fragment>',
@@ -491,18 +661,16 @@ export function buildBodyParts3DSpecimen(
              if (ghost > 0.5) {
                diffuseColor.a *= mix(1.0, 0.2, pow(facing, 1.4));
              }
-             outgoingLight = mix(outgoingLight, vec3(0.25, 0.85, 1.0), partSelected * pow(1.0 - facing, 2.2) * 0.65);
+             outgoingLight = mix(outgoingLight, vec3(0.15, 0.75, 1.0), partSelected * pow(1.0 - facing, 2.2) * 0.7);
              #include <opaque_fragment>`
           );
         };
         materialsBySystem.set(sys, mat);
       });
 
-      // Notify UI of all 2,234 parts
       callbacks.onParts?.(builtPartsMeta);
       applyCurrentState(lastVisualParams);
 
-      // Stream all 15 chunks concurrently (3 workers)
       let loaded = 0;
       let cursor = 0;
       const loadChunk = async (ci: number) => {
@@ -518,6 +686,7 @@ export function buildBodyParts3DSpecimen(
 
         atlas.parts.forEach((p, i) => {
           if (p.chunk !== ci) return;
+          const trueSys = trueSystemByIdx[i] ?? p.system;
           const rawPos = new Float32Array(buf, p.positions, p.vertexCount * 3);
           const posAttr = isJuv ? new Float32Array(rawPos.length) : rawPos;
           if (isJuv) {
@@ -542,7 +711,7 @@ export function buildBodyParts3DSpecimen(
           g.boundingBox = bounds[i].clone();
           g.computeBoundingSphere();
 
-          const pickMesh = new THREE.Mesh(g);
+          const pickMesh = new THREE.Mesh(g, SHARED_PICK_MAT);
           pickMesh.matrixAutoUpdate = false;
           pickers[i] = pickMesh;
           geometriesToDispose.push(g);
@@ -554,26 +723,27 @@ export function buildBodyParts3DSpecimen(
           const pName = p.name.toLowerCase();
           let pType = 0;
           if (
-            (p.system === 'cardiac' && p.bounds[1][1] < 1.48) ||
+            trueSys === 'cardiac' ||
             pName.includes('heart') ||
             pName.includes('pericardi') ||
             pName.includes('myocardi')
           ) {
             pType = 1;
-          } else if (p.system === 'arterial') {
+          } else if (trueSys === 'arterial') {
             pType = 2;
-          } else if (p.system === 'respiratory') {
+          } else if (trueSys === 'respiratory') {
             pType = 3;
-          } else if (p.system === 'digestive') {
+          } else if (trueSys === 'digestive') {
             pType = 4;
           }
           g.setAttribute(
             'physioType',
             new THREE.BufferAttribute(new Float32Array(p.vertexCount).fill(pType), 1)
           );
-          const list = groups.get(p.system) ?? [];
+
+          const list = groups.get(trueSys) ?? [];
           list.push(g);
-          groups.set(p.system, list);
+          groups.set(trueSys, list);
         });
 
         groups.forEach((gs, sys) => {
@@ -617,6 +787,16 @@ export function buildBodyParts3DSpecimen(
     },
     animate: (timeSec) => {
       uTime.value = timeSec;
+      const breath = 1.0 + 0.045 * Math.sin(timeSec * 1.65);
+      for (const item of parenchymaItems) {
+        if (item.kind === 'lung') {
+          item.mesh.scale.set(
+            item.baseScale.x * breath,
+            item.baseScale.y * (1 + (breath - 1) * 0.45),
+            item.baseScale.z * breath
+          );
+        }
+      }
     },
     applyVisualState: applyCurrentState,
     raycastPick: (raycaster, clipActive, clipPlane): RaycastPickResult | null => {
@@ -630,19 +810,18 @@ export function buildBodyParts3DSpecimen(
       const invMat = new THREE.Matrix4().copy(scaleGroup.matrixWorld).invert();
       localRaycaster.ray.applyMatrix4(invMat);
 
-      let bestDist = Infinity;
-      let bestIdx = -1;
-      let bestPoint = new THREE.Vector3();
-      let bestNormal = new THREE.Vector3(0, 1, 0);
+      interface RawHit {
+        partId: string;
+        distance: number;
+        opacity: number;
+        point: THREE.Vector3;
+        normal: THREE.Vector3;
+      }
+      const rawHits: RawHit[] = [];
 
-      const hasSolidVisible = atlasData.parts.some(
-        (p, i) => p.system !== 'integumentary' && (partData![i * 4 + 3] ?? 0) > 0.5
-      );
-
+      // Check BodyParts3D 2,234 pickers
       for (let i = 0; i < atlasData.parts.length; i++) {
         if ((partData[i * 4 + 3] ?? 0) < 0.5) continue;
-        const p = atlasData.parts[i];
-        if (hasSolidVisible && p.system === 'integumentary') continue;
         const mesh = pickers[i];
         if (!mesh) continue;
 
@@ -653,29 +832,77 @@ export function buildBodyParts3DSpecimen(
         for (const h of hits) {
           const worldPt = h.point.clone().applyMatrix4(scaleGroup.matrixWorld);
           if (clipActive && clipPlane.distanceToPoint(worldPt) < -0.001) continue;
-          if (h.distance < bestDist) {
-            bestDist = h.distance;
-            bestIdx = i;
-            bestPoint = worldPt;
-            if (h.face) {
-              bestNormal = h.face.normal
-                .clone()
-                .transformDirection(scaleGroup.matrixWorld)
-                .normalize();
-            }
-          }
+          const trueSys = trueSystemByIdx[i] ?? atlasData.parts[i].system;
+          const mat = materialsBySystem.get(trueSys);
+          const effOp = mat ? mat.opacity : 1;
+          const worldNorm = h.face
+            ? h.face.normal.clone().transformDirection(scaleGroup.matrixWorld).normalize()
+            : new THREE.Vector3(0, 1, 0);
+          rawHits.push({
+            partId: atlasData.parts[i].id,
+            distance: h.distance,
+            opacity: effOp,
+            point: worldPt,
+            normal: worldNorm,
+          });
           break;
         }
       }
 
-      if (bestIdx < 0) return null;
+      // Check Lung/Liver Parenchyma shells too
+      for (const item of parenchymaItems) {
+        if (!item.mesh.visible) continue;
+        const hits = raycaster.intersectObject(item.mesh, false);
+        for (const h of hits) {
+          if (clipActive && clipPlane.distanceToPoint(h.point) < -0.001) continue;
+          const mat = item.mesh.material as THREE.MeshPhysicalMaterial;
+          const worldNorm = h.face
+            ? h.face.normal.clone().transformDirection(item.mesh.matrixWorld).normalize()
+            : new THREE.Vector3(0, 1, 0);
+          rawHits.push({
+            partId: item.id,
+            distance: h.distance,
+            opacity: mat.opacity,
+            point: h.point.clone(),
+            normal: worldNorm,
+          });
+          break;
+        }
+      }
+
+      if (rawHits.length === 0) return null;
+
+      rawHits.sort((a, b) => a.distance - b.distance);
+      const seen = new Set<string>();
+      const uniqueHits: RawHit[] = [];
+      for (const h of rawHits) {
+        if (seen.has(h.partId)) continue;
+        seen.add(h.partId);
+        uniqueHits.push(h);
+      }
+
+      const passThrough = lastVisualParams.passThroughTranslucent;
+      const chosen = passThrough
+        ? uniqueHits.find((h) => h.opacity >= 0.58) ?? uniqueHits[0]
+        : uniqueHits[0];
+
+      const allHits: RaycastHitLayer[] = uniqueHits.slice(0, 12).map((h) => ({
+        partId: h.partId,
+        distance: h.distance,
+      }));
+
       return {
-        partId: atlasData.parts[bestIdx].id,
-        point: bestPoint,
-        normal: bestNormal,
+        partId: chosen.partId,
+        point: chosen.point,
+        normal: chosen.normal,
+        allHits,
       };
     },
     getPartBox: (partId) => {
+      const paren = parenchymaItems.find((x) => x.id === partId);
+      if (paren) {
+        return new THREE.Box3().setFromObject(paren.mesh);
+      }
       const idx = partIdToIndex.get(partId);
       if (idx === undefined || !bounds[idx]) return null;
       const offset = partData
@@ -686,8 +913,8 @@ export function buildBodyParts3DSpecimen(
       return box;
     },
     getStats: () => ({
-      meshCount: atlasData?.parts.length ?? 0,
-      triangleCount: atlasData?.triangles ?? 0,
+      meshCount: (atlasData?.parts.length ?? 0) + parenchymaItems.length,
+      triangleCount: (atlasData?.triangles ?? 0) + 3456,
     }),
     setOnPartsReady: (cb) => {
       callbacks.onParts = cb;
@@ -700,6 +927,7 @@ export function buildBodyParts3DSpecimen(
       abort.abort();
       geometriesToDispose.forEach((g) => g.dispose());
       materialsBySystem.forEach((m) => m.dispose());
+      parenchymaItems.forEach((p) => (p.mesh.material as THREE.Material).dispose());
       partTexture?.dispose();
       selectionTexture?.dispose();
     },

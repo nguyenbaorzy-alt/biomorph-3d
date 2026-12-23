@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import {
   AnatomicalPartMeta,
   LayerState,
+  RaycastHitLayer,
   RenderMode,
 } from '../../types/anatomy';
 
@@ -13,6 +14,7 @@ export interface VisualStateParams {
   hoveredPartId: string | null;
   isolatedPartId: string | null;
   hiddenPartIds: Set<string>;
+  passThroughTranslucent: boolean;
   clippingPlanes: THREE.Plane[];
 }
 
@@ -20,6 +22,7 @@ export interface RaycastPickResult {
   partId: string;
   point: THREE.Vector3;
   normal: THREE.Vector3;
+  allHits: RaycastHitLayer[];
 }
 
 export interface BuiltSpecimen {

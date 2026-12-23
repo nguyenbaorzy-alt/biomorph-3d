@@ -16,11 +16,23 @@ function inferSystemFromMeshName(name: string): OrganSystemId {
   if (/(muscle|musc|bicep|pectoral|deltoid|quad|glute|tendon|flesh)/.test(n)) {
     return 'muscular';
   }
-  if (/(heart|cor|aorta|artery|vein|vascular|blood|ventricle|atrium)/.test(n)) {
-    return 'circulatory';
+  if (/(heart|cor\b|ventricle|atrium|valve|myocard)/.test(n)) {
+    return 'cardiac';
   }
-  if (/(lung|trachea|bronch|liver|stomach|gut|intestine|kidney|organ|gill|bladder|viscera)/.test(n)) {
-    return 'respiratory_visceral';
+  if (/(aorta|artery|arterial|carotid|coronary)/.test(n)) {
+    return 'arterial';
+  }
+  if (/(vein|venous|vena|jugular|saphenous)/.test(n)) {
+    return 'venous';
+  }
+  if (/(lung|trachea|bronch|gill|pleura|diaphragm)/.test(n)) {
+    return 'respiratory';
+  }
+  if (/(liver|stomach|gut|intestine|colon|esophag|pancreas|spleen)/.test(n)) {
+    return 'digestive';
+  }
+  if (/(kidney|ureter|bladder|urethra|renal)/.test(n)) {
+    return 'urinary';
   }
   if (/(brain|nerve|spinal|neuron|cereb|cortex|optic)/.test(n)) {
     return 'nervous';

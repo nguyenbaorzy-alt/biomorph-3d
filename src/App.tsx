@@ -31,6 +31,7 @@ import {
   LayerState,
   OrganSystemId,
   PostureMode,
+  RaycastHitLayer,
   RenderMode,
   SpecimenDefinition,
   SpecimenId,
@@ -116,6 +117,8 @@ export function App() {
   const [secondarySelectedPartId, setSecondarySelectedPartId] = useState<string | null>(null);
   const [isolatedPartId, setIsolatedPartId] = useState<string | null>(null);
   const [peelHistory, setPeelHistory] = useState<string[]>([]);
+  const [hitsAtCursor, setHitsAtCursor] = useState<RaycastHitLayer[]>([]);
+  const [passThroughTranslucent, setPassThroughTranslucent] = useState(true);
   const hiddenPartIds = useMemo(() => new Set(peelHistory), [peelHistory]);
 
   const [pins, setPins] = useState<AnnotationPin[]>(loadInitialPins);
@@ -161,6 +164,7 @@ export function App() {
     setSelectedPartId(null);
     setIsolatedPartId(null);
     setPeelHistory([]);
+    setHitsAtCursor([]);
     setActivePinId(null);
     setQuizTargetId(null);
     setQuizFeedback(null);
@@ -168,6 +172,7 @@ export function App() {
 
   const handlePeelPart = (partId: string) => {
     setPeelHistory((prev) => (prev.includes(partId) ? prev : [...prev, partId]));
+    setHitsAtCursor((prev) => prev.filter((h) => h.partId !== partId));
     if (selectedPartId === partId) setSelectedPartId(null);
   };
 
@@ -179,7 +184,10 @@ export function App() {
     setPeelHistory([]);
   };
 
-  const handleSelectPartA = (partId: string | null) => {
+  const handleSelectPartA = (partId: string | null, hitsAtPoint?: RaycastHitLayer[]) => {
+    if (hitsAtPoint !== undefined) {
+      setHitsAtCursor(hitsAtPoint);
+    }
     if (quizTargetId && partId) {
       const targetPart = primarySpecimen.parts[quizTargetId];
       const clickedPart = primarySpecimen.parts[partId];
@@ -262,42 +270,79 @@ export function App() {
   };
 
   const handleApplyLayerPreset = (
-    preset: 'all' | 'skeleton' | 'xray_viscera' | 'neuro_vascular'
+    preset:
+      | 'all'
+      | 'cardiac_vascular'
+      | 'cardiac_valves'
+      | 'respiratory_only'
+      | 'skeleton'
+      | 'xray_viscera'
   ) => {
+    setRenderMode('shaded');
+    const allOff = (): LayerState => ({
+      integument: { visible: false, opacity: 0.15 },
+      skeletal: { visible: false, opacity: 0.2 },
+      connective: { visible: false, opacity: 0.5 },
+      muscular: { visible: false, opacity: 0.25 },
+      cardiac: { visible: false, opacity: 1 },
+      arterial: { visible: false, opacity: 1 },
+      venous: { visible: false, opacity: 1 },
+      respiratory: { visible: false, opacity: 0.9 },
+      digestive: { visible: false, opacity: 0.9 },
+      urinary: { visible: false, opacity: 1 },
+      nervous: { visible: false, opacity: 1 },
+      endocrine_repro: { visible: false, opacity: 0.9 },
+      custom: { visible: true, opacity: 1 },
+    });
+
     if (preset === 'all') {
-      setRenderMode('shaded');
+      setPeelHistory([]);
       setLayers(DEFAULT_LAYER_STATE());
+    } else if (preset === 'cardiac_vascular') {
+      setPeelHistory([]);
+      const next = allOff();
+      next.cardiac = { visible: true, opacity: 1 };
+      next.arterial = { visible: true, opacity: 0.95 };
+      next.venous = { visible: true, opacity: 0.85 };
+      next.skeletal = { visible: true, opacity: 0.14 };
+      setLayers(next);
+    } else if (preset === 'cardiac_valves') {
+      const next = allOff();
+      next.cardiac = { visible: true, opacity: 1 };
+      next.arterial = { visible: true, opacity: 0.85 };
+      next.venous = { visible: true, opacity: 0.45 };
+      setLayers(next);
+      // Peel outer cardiac walls to reveal all 4 heart valves, papillary muscles & chambers
+      setPeelHistory(['FJ2428', 'FJ2438', 'FJ2439']);
+      setSelectedPartId('FJ2420');
+      setTimeout(() => viewportARef.current?.focusPart('FJ2420'), 80);
+    } else if (preset === 'respiratory_only') {
+      setPeelHistory([]);
+      const next = allOff();
+      next.respiratory = { visible: true, opacity: 0.95 };
+      next.skeletal = { visible: true, opacity: 0.16 };
+      setLayers(next);
     } else if (preset === 'skeleton') {
-      setRenderMode('shaded');
-      setLayers({
-        integument: { visible: false, opacity: 0.2 },
-        skeletal: { visible: true, opacity: 1 },
-        muscular: { visible: false, opacity: 0.3 },
-        circulatory: { visible: false, opacity: 1 },
-        respiratory_visceral: { visible: false, opacity: 0.9 },
-        nervous: { visible: false, opacity: 1 },
-        custom: { visible: true, opacity: 1 },
-      });
-    } else if (preset === 'xray_viscera') {
-      setRenderMode('shaded');
-      setLayers({
-        integument: { visible: true, opacity: 0.14 },
-        skeletal: { visible: true, opacity: 0.24 },
-        muscular: { visible: true, opacity: 0.12 },
-        circulatory: { visible: true, opacity: 1 },
-        respiratory_visceral: { visible: true, opacity: 0.95 },
-        nervous: { visible: true, opacity: 0.45 },
-        custom: { visible: true, opacity: 0.5 },
-      });
+      setPeelHistory([]);
+      const next = allOff();
+      next.skeletal = { visible: true, opacity: 1 };
+      next.connective = { visible: true, opacity: 0.85 };
+      setLayers(next);
     } else {
-      setRenderMode('shaded');
+      setPeelHistory([]);
       setLayers({
-        integument: { visible: false, opacity: 0.12 },
-        skeletal: { visible: true, opacity: 0.18 },
-        muscular: { visible: false, opacity: 0.2 },
-        circulatory: { visible: true, opacity: 1 },
-        respiratory_visceral: { visible: false, opacity: 0.5 },
-        nervous: { visible: true, opacity: 1 },
+        integument: { visible: true, opacity: 0.12 },
+        skeletal: { visible: true, opacity: 0.2 },
+        connective: { visible: false, opacity: 0.4 },
+        muscular: { visible: true, opacity: 0.1 },
+        cardiac: { visible: true, opacity: 1 },
+        arterial: { visible: true, opacity: 0.95 },
+        venous: { visible: true, opacity: 0.85 },
+        respiratory: { visible: true, opacity: 0.9 },
+        digestive: { visible: true, opacity: 0.92 },
+        urinary: { visible: true, opacity: 1 },
+        nervous: { visible: true, opacity: 0.85 },
+        endocrine_repro: { visible: true, opacity: 0.9 },
         custom: { visible: true, opacity: 0.5 },
       });
     }
@@ -678,6 +723,7 @@ export function App() {
               selectedPartId={selectedPartId}
               isolatedPartId={isolatedPartId}
               hiddenPartIds={hiddenPartIds}
+              passThroughTranslucent={passThroughTranslucent}
               animatePhysiology={animatePhysiology}
               pinMode={pinMode}
               peelMode={peelMode}
@@ -751,6 +797,18 @@ export function App() {
                   title="Chuyển đổi giữa tư thế nằm trên bàn giải phẫu và tư thế đứng"
                 >
                   {posture === 'supine' ? 'Bàn giải phẫu' : 'Tư thế đứng'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPassThroughTranslucent((v) => !v)}
+                  className={`inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-[11px] font-semibold shadow-sm backdrop-blur transition ${
+                    passThroughTranslucent
+                      ? 'border-sky-400 bg-sky-50/95 text-sky-800'
+                      : 'border-slate-200 bg-white/90 text-slate-600'
+                  }`}
+                  title="Bật: click xuyên qua lớp da/cơ mờ để chọn cơ quan bên trong. Tắt: click đúng lớp ngoài cùng."
+                >
+                  {passThroughTranslucent ? 'Xuyên lớp mờ' : 'Chọn lớp ngoài'}
                 </button>
                 <button
                   type="button"
@@ -880,6 +938,7 @@ export function App() {
                 selectedPartId={secondarySelectedPartId}
                 isolatedPartId={null}
                 hiddenPartIds={hiddenPartIds}
+                passThroughTranslucent={passThroughTranslucent}
                 animatePhysiology={animatePhysiology}
                 pinMode={false}
                 peelMode={false}
@@ -944,7 +1003,8 @@ export function App() {
           specimen={primarySpecimen}
           selectedPartId={selectedPartId}
           isolatedPartId={isolatedPartId}
-          onSelectPart={handleSelectPartA}
+          hitsAtCursor={hitsAtCursor}
+          onSelectPart={(pid) => handleSelectPartA(pid)}
           onFocusPart={(pid) => viewportARef.current?.focusPart(pid)}
           onToggleIsolatePart={(pid) =>
             setIsolatedPartId((cur) => (cur === pid ? null : pid))

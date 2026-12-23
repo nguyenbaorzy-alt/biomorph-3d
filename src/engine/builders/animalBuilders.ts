@@ -287,7 +287,7 @@ export function buildCanineSpecimen(clippingPlanes: THREE.Plane[]): BuiltSpecime
     const hMesh = new THREE.Mesh(createOrganBlob(0.048, 0.056, 0.065, 20), heartMat());
     hMesh.rotation.x = 0.45;
     heartPivot.add(hMesh);
-    tagGroupMeshes(heartPivot, 'heart', 'circulatory', new THREE.Vector3(0.28, -0.2, 0.25));
+    tagGroupMeshes(heartPivot, 'heart', 'cardiac', new THREE.Vector3(0.28, -0.2, 0.25));
   }
 
   // Vascular (Horizontal thoracic/abdominal aorta + vena cava)
@@ -320,7 +320,7 @@ export function buildCanineSpecimen(clippingPlanes: THREE.Plane[]): BuiltSpecime
       veinMat()
     );
     vascularPivot.add(aorta, vc);
-    tagGroupMeshes(vascularPivot, 'vascular', 'circulatory', new THREE.Vector3(-0.25, 0.22, 0));
+    tagGroupMeshes(vascularPivot, 'vascular', 'arterial', new THREE.Vector3(-0.25, 0.22, 0));
   }
 
   // Respiratory (Long trachea + multi-lobe lungs)
@@ -347,7 +347,7 @@ export function buildCanineSpecimen(clippingPlanes: THREE.Plane[]): BuiltSpecime
       respPivot.add(lung);
       lungMeshes.push(lung);
     }
-    tagGroupMeshes(respPivot, 'respiratory', 'respiratory_visceral', new THREE.Vector3(0.32, 0.15, 0.15));
+    tagGroupMeshes(respPivot, 'respiratory', 'respiratory', new THREE.Vector3(0.32, 0.15, 0.15));
   }
 
   // Digestive (6-lobe liver, stomach, short carnivore gut)
@@ -371,7 +371,7 @@ export function buildCanineSpecimen(clippingPlanes: THREE.Plane[]): BuiltSpecime
       digestMat()
     );
     digestPivot.add(liver, stomach, gut);
-    tagGroupMeshes(digestPivot, 'digestive', 'respiratory_visceral', new THREE.Vector3(-0.32, -0.15, -0.2));
+    tagGroupMeshes(digestPivot, 'digestive', 'digestive', new THREE.Vector3(-0.32, -0.15, -0.2));
   }
 
   // Nervous (Brain with large olfactory bulb + horizontal spinal cord)
@@ -680,7 +680,7 @@ export function buildAvianSpecimen(clippingPlanes: THREE.Plane[]): BuiltSpecimen
   {
     const hMesh = new THREE.Mesh(createOrganBlob(0.042, 0.048, 0.052, 18), heartMat());
     heartPivot.add(hMesh);
-    tagGroupMeshes(heartPivot, 'heart', 'circulatory', new THREE.Vector3(0.25, -0.15, 0.35));
+    tagGroupMeshes(heartPivot, 'heart', 'cardiac', new THREE.Vector3(0.25, -0.15, 0.35));
 
     const aortaRight = new THREE.Mesh(
       createTubeFromPoints(
@@ -697,7 +697,7 @@ export function buildAvianSpecimen(clippingPlanes: THREE.Plane[]): BuiltSpecimen
       arteryMat()
     );
     vascularPivot.add(aortaRight);
-    tagGroupMeshes(vascularPivot, 'vascular', 'circulatory', new THREE.Vector3(-0.3, 0.15, 0.15));
+    tagGroupMeshes(vascularPivot, 'vascular', 'arterial', new THREE.Vector3(-0.3, 0.15, 0.15));
   }
 
   // Rigid Lungs + 9 Pneumatic Air Sacs
@@ -730,7 +730,7 @@ export function buildAvianSpecimen(clippingPlanes: THREE.Plane[]): BuiltSpecimen
       airSacPivot.add(antSac, postSac);
       airSacs.push(antSac, postSac);
     }
-    tagGroupMeshes(respPivot, 'respiratory', 'respiratory_visceral', new THREE.Vector3(0.32, 0.18, 0));
+    tagGroupMeshes(respPivot, 'respiratory', 'respiratory', new THREE.Vector3(0.32, 0.18, 0));
   }
 
   // Digestive (Crop + Proventriculus + Muscular Gizzard)
@@ -742,7 +742,7 @@ export function buildAvianSpecimen(clippingPlanes: THREE.Plane[]): BuiltSpecimen
     const gizzard = new THREE.Mesh(createOrganBlob(0.045, 0.042, 0.048, 16), digestMat());
     gizzard.position.set(0.015, 0.41, -0.05);
     digestPivot.add(crop, liver, gizzard);
-    tagGroupMeshes(digestPivot, 'digestive', 'respiratory_visceral', new THREE.Vector3(-0.3, -0.15, 0.1));
+    tagGroupMeshes(digestPivot, 'digestive', 'digestive', new THREE.Vector3(-0.3, -0.15, 0.1));
   }
 
   // Nervous (Optic-lobe brain + spinal cord)
@@ -1032,7 +1032,7 @@ export function buildFishSpecimen(clippingPlanes: THREE.Plane[]): BuiltSpecimen 
   {
     const hMesh = new THREE.Mesh(createOrganBlob(0.026, 0.028, 0.036, 16), heartMat());
     heartPivot.add(hMesh);
-    tagGroupMeshes(heartPivot, 'heart', 'circulatory', new THREE.Vector3(0.22, -0.25, 0.35));
+    tagGroupMeshes(heartPivot, 'heart', 'cardiac', new THREE.Vector3(0.22, -0.25, 0.35));
   }
 
   // Single-loop Vascular (Ventral aorta -> gill loops -> Dorsal aorta + Cardinal vein)
@@ -1076,7 +1076,7 @@ export function buildFishSpecimen(clippingPlanes: THREE.Plane[]): BuiltSpecimen 
       veinMat()
     );
     vascularPivot.add(ventAorta, dorsAorta, cardVein);
-    tagGroupMeshes(vascularPivot, 'vascular', 'circulatory', new THREE.Vector3(-0.25, 0.18, 0.1));
+    tagGroupMeshes(vascularPivot, 'vascular', 'arterial', new THREE.Vector3(-0.25, 0.18, 0.1));
   }
 
   // 4 pairs of Gill Arches
@@ -1100,7 +1100,7 @@ export function buildFishSpecimen(clippingPlanes: THREE.Plane[]): BuiltSpecimen 
         respPivot.add(arch);
       }
     }
-    tagGroupMeshes(respPivot, 'respiratory', 'respiratory_visceral', new THREE.Vector3(0.32, 0.05, 0.32));
+    tagGroupMeshes(respPivot, 'respiratory', 'respiratory', new THREE.Vector3(0.32, 0.05, 0.32));
   }
 
   // Swim Bladder (Pearlescent dorsal air sac)
@@ -1108,7 +1108,7 @@ export function buildFishSpecimen(clippingPlanes: THREE.Plane[]): BuiltSpecimen 
     const bladder = new THREE.Mesh(createOrganBlob(0.044, 0.042, 0.18, 18), bladderMat());
     bladder.position.set(0, 0.47, 0.06);
     bladderPivot.add(bladder);
-    tagGroupMeshes(bladderPivot, 'specialized', 'respiratory_visceral', new THREE.Vector3(0, 0.3, 0));
+    tagGroupMeshes(bladderPivot, 'specialized', 'respiratory', new THREE.Vector3(0, 0.3, 0));
   }
 
   // Digestive (Liver + Gut)
@@ -1130,7 +1130,7 @@ export function buildFishSpecimen(clippingPlanes: THREE.Plane[]): BuiltSpecimen 
       digestMat()
     );
     digestPivot.add(liver, gut);
-    tagGroupMeshes(digestPivot, 'digestive', 'respiratory_visceral', new THREE.Vector3(-0.25, -0.25, 0.1));
+    tagGroupMeshes(digestPivot, 'digestive', 'digestive', new THREE.Vector3(-0.25, -0.25, 0.1));
   }
 
   // Nervous (Fish brain + Lateral line nerve + Spinal cord)
@@ -1360,7 +1360,7 @@ export function buildFrogSpecimen(clippingPlanes: THREE.Plane[]): BuiltSpecimen 
   {
     const hMesh = new THREE.Mesh(createOrganBlob(0.032, 0.034, 0.036, 16), heartMat());
     heartPivot.add(hMesh);
-    tagGroupMeshes(heartPivot, 'heart', 'circulatory', new THREE.Vector3(0.2, 0.25, 0.2));
+    tagGroupMeshes(heartPivot, 'heart', 'cardiac', new THREE.Vector3(0.2, 0.25, 0.2));
     const aorta = new THREE.Mesh(
       createTubeFromPoints(
         [
@@ -1375,7 +1375,7 @@ export function buildFrogSpecimen(clippingPlanes: THREE.Plane[]): BuiltSpecimen 
       arteryMat()
     );
     vascularPivot.add(aorta);
-    tagGroupMeshes(vascularPivot, 'vascular', 'circulatory', new THREE.Vector3(-0.2, 0.2, 0));
+    tagGroupMeshes(vascularPivot, 'vascular', 'arterial', new THREE.Vector3(-0.2, 0.2, 0));
   }
 
   // Simple Sac-like Lungs
@@ -1388,7 +1388,7 @@ export function buildFrogSpecimen(clippingPlanes: THREE.Plane[]): BuiltSpecimen 
       respPivot.add(lung);
       lungMeshes.push(lung);
     }
-    tagGroupMeshes(respPivot, 'respiratory', 'respiratory_visceral', new THREE.Vector3(0.3, 0.2, 0));
+    tagGroupMeshes(respPivot, 'respiratory', 'respiratory', new THREE.Vector3(0.3, 0.2, 0));
   }
 
   // 3-lobe Liver + Stomach + Gut
@@ -1410,7 +1410,7 @@ export function buildFrogSpecimen(clippingPlanes: THREE.Plane[]): BuiltSpecimen 
       digestMat()
     );
     digestPivot.add(liver, gut);
-    tagGroupMeshes(digestPivot, 'digestive', 'respiratory_visceral', new THREE.Vector3(-0.25, -0.15, 0));
+    tagGroupMeshes(digestPivot, 'digestive', 'digestive', new THREE.Vector3(-0.25, -0.15, 0));
   }
 
   // Brain & Spinal Cord
@@ -1614,7 +1614,7 @@ export function buildReptileSpecimen(clippingPlanes: THREE.Plane[]): BuiltSpecim
   {
     const hMesh = new THREE.Mesh(createOrganBlob(0.028, 0.03, 0.038, 16), heartMat());
     heartPivot.add(hMesh);
-    tagGroupMeshes(heartPivot, 'heart', 'circulatory', new THREE.Vector3(0.2, 0.25, 0.2));
+    tagGroupMeshes(heartPivot, 'heart', 'cardiac', new THREE.Vector3(0.2, 0.25, 0.2));
     const aorta = new THREE.Mesh(
       createTubeFromPoints(
         [
@@ -1629,7 +1629,7 @@ export function buildReptileSpecimen(clippingPlanes: THREE.Plane[]): BuiltSpecim
       arteryMat()
     );
     vascularPivot.add(aorta);
-    tagGroupMeshes(vascularPivot, 'vascular', 'circulatory', new THREE.Vector3(-0.2, 0.2, 0));
+    tagGroupMeshes(vascularPivot, 'vascular', 'arterial', new THREE.Vector3(-0.2, 0.2, 0));
   }
 
   // Elongated Septated Lungs
@@ -1640,7 +1640,7 @@ export function buildReptileSpecimen(clippingPlanes: THREE.Plane[]): BuiltSpecim
       lung.position.set(side * 0.04, 0.23, 0.16);
       respPivot.add(lung);
     }
-    tagGroupMeshes(respPivot, 'respiratory', 'respiratory_visceral', new THREE.Vector3(0.3, 0.2, 0));
+    tagGroupMeshes(respPivot, 'respiratory', 'respiratory', new THREE.Vector3(0.3, 0.2, 0));
   }
 
   // Elongated Liver & Gut
@@ -1662,7 +1662,7 @@ export function buildReptileSpecimen(clippingPlanes: THREE.Plane[]): BuiltSpecim
       digestMat()
     );
     digestPivot.add(liver, gut);
-    tagGroupMeshes(digestPivot, 'digestive', 'respiratory_visceral', new THREE.Vector3(-0.25, -0.15, 0));
+    tagGroupMeshes(digestPivot, 'digestive', 'digestive', new THREE.Vector3(-0.25, -0.15, 0));
   }
 
   // Brain & Spinal Cord
