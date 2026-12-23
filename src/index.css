@@ -17,7 +17,13 @@ body,
 
 /* Custom sleek range slider */
 input[type="range"] {
-  accent-color: #38bdf8;
+  accent-color: #22d3ee;
+}
+
+/* Subtle glassmorphic panel utility */
+.glass-panel {
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0.92) 0%, rgba(7, 12, 24, 0.96) 100%);
+  backdrop-filter: blur(12px);
 }
 
 /* Subtle custom scrollbars */
@@ -31,10 +37,10 @@ input[type="range"] {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(71, 85, 105, 0.7);
+  background: rgba(71, 85, 105, 0.65);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(100, 116, 139, 0.9);
+  background: rgba(56, 189, 248, 0.65);
 }

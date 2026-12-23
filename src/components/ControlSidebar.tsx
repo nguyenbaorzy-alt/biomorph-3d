@@ -86,9 +86,9 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
   );
 
   return (
-    <aside className="flex h-full w-80 shrink-0 flex-col border-r border-slate-800/90 bg-slate-900/95">
+    <aside className="glass-panel flex h-full w-80 shrink-0 flex-col border-r border-slate-800/80">
       {/* Specimen Summary Card */}
-      <div className="border-b border-slate-800 p-3.5">
+      <div className="border-b border-slate-800/80 bg-gradient-to-b from-sky-950/25 to-transparent p-3.5">
         <div className="flex items-center justify-between gap-2">
           <span className="inline-flex items-center rounded-full border border-sky-500/30 bg-sky-500/10 px-2 py-0.5 text-[11px] font-medium text-sky-300">
             {specimen.badge}
@@ -197,11 +197,12 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
                 return (
                   <div
                     key={sys.id}
-                    className={`rounded-lg border p-2.5 transition ${
+                    className={`rounded-xl border border-l-[3px] p-2.5 transition ${
                       st.visible
-                        ? 'border-slate-700/90 bg-slate-800/55'
-                        : 'border-slate-800 bg-slate-900/40 opacity-65'
+                        ? 'border-slate-700/80 bg-slate-800/50 shadow-sm'
+                        : 'border-slate-800/70 bg-slate-900/40 opacity-60'
                     }`}
+                    style={{ borderLeftColor: st.visible ? sys.color : '#334155' }}
                   >
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2 min-w-0">

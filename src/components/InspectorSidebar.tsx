@@ -149,7 +149,7 @@ export const InspectorSidebar: React.FC<InspectorSidebarProps> = ({
   const activeVideo = REFERENCE_VIDEOS.find((v) => v.id === activeVideoId) ?? null;
 
   return (
-    <aside className="flex h-full w-92 shrink-0 flex-col border-l border-slate-800/90 bg-slate-900/95">
+    <aside className="glass-panel flex h-full w-92 shrink-0 flex-col border-l border-slate-800/80">
       {/* 5-Tab Bar */}
       <div className="grid grid-cols-5 border-b border-slate-800 bg-slate-950/50 p-1 text-[11px] font-medium">
         <button
