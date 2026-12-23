@@ -86,37 +86,37 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
   );
 
   return (
-    <aside className="glass-panel flex h-full w-80 shrink-0 flex-col border-r border-slate-800/80">
+    <aside className="glass-panel flex h-full w-80 shrink-0 flex-col border-r border-slate-200/90">
       {/* Specimen Summary Card */}
-      <div className="border-b border-slate-800/80 bg-gradient-to-b from-sky-950/25 to-transparent p-3.5">
+      <div className="border-b border-slate-200/80 bg-gradient-to-b from-sky-50/80 to-transparent p-3.5">
         <div className="flex items-center justify-between gap-2">
-          <span className="inline-flex items-center rounded-full border border-sky-500/30 bg-sky-500/10 px-2 py-0.5 text-[11px] font-medium text-sky-300">
+          <span className="inline-flex items-center rounded-full border border-sky-200 bg-sky-50 px-2 py-0.5 text-[11px] font-semibold text-sky-700">
             {specimen.badge}
           </span>
           <button
             type="button"
             onClick={onTriggerGlbUpload}
-            className="inline-flex items-center gap-1 rounded-md border border-slate-700 bg-slate-800/80 px-2 py-1 text-[11px] text-slate-200 hover:border-sky-500/50 hover:text-sky-300"
+            className="inline-flex items-center gap-1 rounded-md border border-slate-300 bg-white px-2 py-1 text-[11px] font-medium text-slate-700 shadow-2xs hover:border-sky-400 hover:text-sky-700"
             title="Nạp tệp mô hình 3D .glb hoặc .gltf ngoài"
           >
             <Upload className="h-3 w-3" />
             Nạp .GLB
           </button>
         </div>
-        <h2 className="mt-2 text-sm font-semibold text-slate-100">{specimen.name}</h2>
-        <p className="text-[11px] italic text-slate-400">{specimen.scientificName}</p>
-        <p className="mt-1.5 text-xs leading-relaxed text-slate-300">{specimen.morphologySummary}</p>
+        <h2 className="mt-2 text-sm font-bold text-slate-900">{specimen.name}</h2>
+        <p className="text-[11px] italic text-slate-500">{specimen.scientificName}</p>
+        <p className="mt-1.5 text-xs leading-relaxed text-slate-600">{specimen.morphologySummary}</p>
       </div>
 
       {/* Tabs */}
-      <div className="grid grid-cols-3 border-b border-slate-800 bg-slate-950/50 p-1 text-xs font-medium">
+      <div className="grid grid-cols-3 border-b border-slate-200 bg-slate-100/80 p-1 text-xs font-semibold">
         <button
           type="button"
           onClick={() => onTabChange('layers')}
           className={`flex items-center justify-center gap-1.5 rounded-md py-2 transition ${
             activeTab === 'layers'
-              ? 'bg-sky-500/20 text-sky-300 shadow-inner'
-              : 'text-slate-400 hover:text-slate-200'
+              ? 'bg-white text-sky-700 shadow-xs'
+              : 'text-slate-500 hover:text-slate-800'
           }`}
         >
           <Layers className="h-3.5 w-3.5" />
@@ -127,8 +127,8 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
           onClick={() => onTabChange('dissect')}
           className={`flex items-center justify-center gap-1.5 rounded-md py-2 transition ${
             activeTab === 'dissect'
-              ? 'bg-cyan-500/20 text-cyan-300 shadow-inner'
-              : 'text-slate-400 hover:text-slate-200'
+              ? 'bg-white text-cyan-700 shadow-xs'
+              : 'text-slate-500 hover:text-slate-800'
           }`}
         >
           <Scissors className="h-3.5 w-3.5" />
@@ -139,8 +139,8 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
           onClick={() => onTabChange('morph')}
           className={`flex items-center justify-center gap-1.5 rounded-md py-2 transition ${
             activeTab === 'morph'
-              ? 'bg-violet-500/20 text-violet-300 shadow-inner'
-              : 'text-slate-400 hover:text-slate-200'
+              ? 'bg-white text-violet-700 shadow-xs'
+              : 'text-slate-500 hover:text-slate-800'
           }`}
         >
           <Sliders className="h-3.5 w-3.5" />
@@ -153,43 +153,43 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
         {activeTab === 'layers' && (
           <>
             <div>
-              <div className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+              <div className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
                 Cấu hình nhanh
               </div>
               <div className="grid grid-cols-2 gap-1.5 text-xs">
                 <button
                   type="button"
                   onClick={() => onApplyLayerPreset('all')}
-                  className="rounded-md border border-slate-700/80 bg-slate-800/70 px-2.5 py-1.5 text-left text-slate-200 hover:border-sky-500/50"
+                  className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-left font-medium text-slate-700 shadow-2xs hover:border-sky-400 hover:text-sky-700"
                 >
                   Đầy đủ các lớp
                 </button>
                 <button
                   type="button"
                   onClick={() => onApplyLayerPreset('skeleton')}
-                  className="rounded-md border border-slate-700/80 bg-slate-800/70 px-2.5 py-1.5 text-left text-slate-200 hover:border-sky-500/50"
+                  className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-left font-medium text-slate-700 shadow-2xs hover:border-sky-400 hover:text-sky-700"
                 >
                   Chỉ Hệ Xương
                 </button>
                 <button
                   type="button"
                   onClick={() => onApplyLayerPreset('xray_viscera')}
-                  className="rounded-md border border-slate-700/80 bg-slate-800/70 px-2.5 py-1.5 text-left text-slate-200 hover:border-sky-500/50"
+                  className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-left font-medium text-slate-700 shadow-2xs hover:border-sky-400 hover:text-sky-700"
                 >
                   Nội tạng xuyên thấu
                 </button>
                 <button
                   type="button"
                   onClick={() => onApplyLayerPreset('neuro_vascular')}
-                  className="rounded-md border border-slate-700/80 bg-slate-800/70 px-2.5 py-1.5 text-left text-slate-200 hover:border-sky-500/50"
+                  className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-left font-medium text-slate-700 shadow-2xs hover:border-sky-400 hover:text-sky-700"
                 >
-                  Mạch & Thần kinh
+                  Mạch &amp; Thần kinh
                 </button>
               </div>
             </div>
 
             <div className="space-y-2.5">
-              <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
                 Điều khiển từng hệ cơ quan
               </div>
               {visibleSystems.map((sys) => {
@@ -197,24 +197,24 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
                 return (
                   <div
                     key={sys.id}
-                    className={`rounded-xl border border-l-[3px] p-2.5 transition ${
+                    className={`rounded-xl border border-l-[4px] p-2.5 transition ${
                       st.visible
-                        ? 'border-slate-700/80 bg-slate-800/50 shadow-sm'
-                        : 'border-slate-800/70 bg-slate-900/40 opacity-60'
+                        ? 'border-slate-200 bg-white shadow-2xs'
+                        : 'border-slate-200/70 bg-slate-100/70 opacity-65'
                     }`}
-                    style={{ borderLeftColor: st.visible ? sys.color : '#334155' }}
+                    style={{ borderLeftColor: st.visible ? sys.color : '#cbd5e1' }}
                   >
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2 min-w-0">
                         <span
-                          className="h-3 w-3 shrink-0 rounded-full ring-1 ring-white/25"
+                          className="h-3 w-3 shrink-0 rounded-full ring-1 ring-slate-300"
                           style={{ backgroundColor: sys.color }}
                         />
                         <div className="min-w-0">
-                          <div className="truncate text-xs font-semibold text-slate-100">
+                          <div className="truncate text-xs font-semibold text-slate-800">
                             {sys.name}
                           </div>
-                          <div className="truncate text-[10px] italic text-slate-400">
+                          <div className="truncate text-[10px] italic text-slate-500">
                             {sys.latinName}
                           </div>
                         </div>
@@ -223,7 +223,7 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
                         <button
                           type="button"
                           onClick={() => onIsolateLayer(sys.id)}
-                          className="rounded px-1.5 py-0.5 text-[10px] font-medium text-sky-300 hover:bg-sky-500/15"
+                          className="rounded px-1.5 py-0.5 text-[10px] font-semibold text-sky-700 hover:bg-sky-50"
                           title="Cô lập chỉ hiển thị hệ cơ quan này"
                         >
                           Cô lập
@@ -233,8 +233,8 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
                           onClick={() => onToggleLayer(sys.id)}
                           className={`rounded p-1 ${
                             st.visible
-                              ? 'text-slate-200 hover:bg-slate-700'
-                              : 'text-slate-500 hover:bg-slate-800'
+                              ? 'text-slate-700 hover:bg-slate-100'
+                              : 'text-slate-400 hover:bg-slate-200'
                           }`}
                           title={st.visible ? 'Ẩn lớp này' : 'Hiện lớp này'}
                         >
@@ -248,7 +248,7 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
                     </div>
 
                     <div className="mt-2 flex items-center gap-2">
-                      <span className="text-[10px] text-slate-400 w-12">Độ mờ</span>
+                      <span className="w-12 text-[10px] font-medium text-slate-500">Độ mờ</span>
                       <input
                         type="range"
                         min={0.08}
@@ -256,9 +256,9 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
                         step={0.02}
                         value={st.opacity}
                         onChange={(e) => onLayerOpacity(sys.id, parseFloat(e.target.value))}
-                        className="h-1.5 flex-1 cursor-pointer rounded-lg bg-slate-700"
+                        className="h-1.5 flex-1 cursor-pointer rounded-lg bg-slate-200"
                       />
-                      <span className="w-8 text-right text-[10px] tabular-nums text-slate-300">
+                      <span className="w-8 text-right text-[10px] font-semibold tabular-nums text-slate-700">
                         {Math.round(st.opacity * 100)}%
                       </span>
                     </div>
@@ -271,19 +271,18 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
 
         {activeTab === 'dissect' && (
           <>
-            {/* Posture on Dissection Table */}
-            <div className="rounded-lg border border-slate-800 bg-slate-800/45 p-3">
-              <div className="mb-2 text-xs font-semibold text-slate-100">
+            <div className="rounded-xl border border-slate-200 bg-white p-3 shadow-2xs">
+              <div className="mb-2 text-xs font-semibold text-slate-800">
                 Tư thế đặt mẫu vật
               </div>
               <div className="grid grid-cols-2 gap-1.5 text-xs">
                 <button
                   type="button"
                   onClick={() => onPostureChange('supine')}
-                  className={`rounded-md border px-2 py-2 font-medium transition ${
+                  className={`rounded-lg border px-2 py-2 font-semibold transition ${
                     posture === 'supine'
-                      ? 'border-cyan-400 bg-cyan-500/20 text-cyan-200'
-                      : 'border-slate-700 bg-slate-900/60 text-slate-300 hover:border-slate-600'
+                      ? 'border-cyan-500 bg-cyan-50 text-cyan-800'
+                      : 'border-slate-200 bg-slate-50 text-slate-600 hover:border-slate-300'
                   }`}
                 >
                   Nằm bàn giải phẫu
@@ -291,10 +290,10 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
                 <button
                   type="button"
                   onClick={() => onPostureChange('standing')}
-                  className={`rounded-md border px-2 py-2 font-medium transition ${
+                  className={`rounded-lg border px-2 py-2 font-semibold transition ${
                     posture === 'standing'
-                      ? 'border-sky-400 bg-sky-500/20 text-sky-200'
-                      : 'border-slate-700 bg-slate-900/60 text-slate-300 hover:border-slate-600'
+                      ? 'border-sky-500 bg-sky-50 text-sky-800'
+                      : 'border-slate-200 bg-slate-50 text-slate-600 hover:border-slate-300'
                   }`}
                 >
                   Tư thế đứng chuẩn
@@ -302,10 +301,9 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
               </div>
             </div>
 
-            {/* Render Mode */}
             <div>
-              <div className="mb-2 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                <Box className="h-3.5 w-3.5 text-sky-400" />
+              <div className="mb-2 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                <Box className="h-3.5 w-3.5 text-sky-600" />
                 Chế độ kết xuất mô hình
               </div>
               <div className="grid grid-cols-3 gap-1.5 text-xs">
@@ -320,10 +318,10 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
                     key={m.id}
                     type="button"
                     onClick={() => onRenderModeChange(m.id)}
-                    className={`rounded-md border px-2 py-2 font-medium transition ${
+                    className={`rounded-lg border px-2 py-2 font-semibold transition ${
                       renderMode === m.id
-                        ? 'border-sky-400 bg-sky-500/20 text-sky-200'
-                        : 'border-slate-700 bg-slate-800/60 text-slate-300 hover:border-slate-600'
+                        ? 'border-sky-500 bg-sky-50 text-sky-800'
+                        : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'
                     }`}
                   >
                     {m.label}
@@ -332,17 +330,16 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
               </div>
             </div>
 
-            {/* Exploded View */}
-            <div className="rounded-lg border border-slate-800 bg-slate-800/45 p-3">
+            <div className="rounded-xl border border-slate-200 bg-white p-3 shadow-2xs">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-slate-100">
+                <span className="text-xs font-semibold text-slate-800">
                   Tách rời bộ phận (Exploded View)
                 </span>
-                <span className="text-xs font-mono text-cyan-300">
+                <span className="font-mono text-xs font-semibold text-sky-700">
                   {Math.round(explodeAmount * 100)}%
                 </span>
               </div>
-              <p className="mt-1 text-[11px] text-slate-400">
+              <p className="mt-1 text-[11px] text-slate-500">
                 Dãn tách các lớp xương, cơ và nội tạng theo trục giải phẫu để quan sát từng khối riêng biệt.
               </p>
               <input
@@ -352,24 +349,23 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
                 step={0.01}
                 value={explodeAmount}
                 onChange={(e) => onExplodeChange(parseFloat(e.target.value))}
-                className="mt-2.5 h-1.5 w-full cursor-pointer rounded-lg bg-slate-700"
+                className="mt-2.5 h-1.5 w-full cursor-pointer rounded-lg bg-slate-200"
               />
             </div>
 
-            {/* 3D Cross-Section Clipping Plane */}
-            <div className="rounded-lg border border-slate-800 bg-slate-800/45 p-3 space-y-2.5">
+            <div className="rounded-xl border border-slate-200 bg-white p-3 shadow-2xs space-y-2.5">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-slate-100">
+                <span className="text-xs font-semibold text-slate-800">
                   Mặt cắt giải phẫu 3D
                 </span>
                 {clipAxis !== 'none' && (
                   <button
                     type="button"
                     onClick={onClipFlipChange}
-                    className={`inline-flex items-center gap-1 rounded px-2 py-0.5 text-[11px] border ${
+                    className={`inline-flex items-center gap-1 rounded px-2 py-0.5 text-[11px] font-medium border ${
                       clipFlip
-                        ? 'border-cyan-400 bg-cyan-500/20 text-cyan-200'
-                        : 'border-slate-700 bg-slate-800 text-slate-300'
+                        ? 'border-cyan-500 bg-cyan-50 text-cyan-800'
+                        : 'border-slate-200 bg-slate-50 text-slate-600'
                     }`}
                   >
                     <FlipHorizontal2 className="h-3 w-3" />
@@ -391,10 +387,10 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
                     key={ax.id}
                     type="button"
                     onClick={() => onClipAxisChange(ax.id)}
-                    className={`rounded border py-1.5 font-medium transition ${
+                    className={`rounded-md border py-1.5 font-semibold transition ${
                       clipAxis === ax.id
-                        ? 'border-cyan-400 bg-cyan-500/20 text-cyan-200'
-                        : 'border-slate-700 bg-slate-900/60 text-slate-400 hover:text-slate-200'
+                        ? 'border-cyan-500 bg-cyan-50 text-cyan-800'
+                        : 'border-slate-200 bg-slate-50 text-slate-600 hover:text-slate-900'
                     }`}
                   >
                     {ax.label}
@@ -404,9 +400,9 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
 
               {clipAxis !== 'none' && (
                 <div>
-                  <div className="flex justify-between text-[11px] text-slate-400 mb-1">
+                  <div className="mb-1 flex justify-between text-[11px] text-slate-500">
                     <span>Vị trí lát cắt</span>
-                    <span className="font-mono text-cyan-300">{clipOffset.toFixed(2)} m</span>
+                    <span className="font-mono font-semibold text-cyan-700">{clipOffset.toFixed(2)} m</span>
                   </div>
                   <input
                     type="range"
@@ -415,20 +411,19 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
                     step={0.01}
                     value={clipOffset}
                     onChange={(e) => onClipOffsetChange(parseFloat(e.target.value))}
-                    className="h-1.5 w-full cursor-pointer rounded-lg bg-slate-700"
+                    className="h-1.5 w-full cursor-pointer rounded-lg bg-slate-200"
                   />
                 </div>
               )}
             </div>
 
-            {/* Physiology Simulation */}
-            <div className="rounded-lg border border-slate-800 bg-slate-800/45 p-3">
+            <div className="rounded-xl border border-slate-200 bg-white p-3 shadow-2xs">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <Activity className="h-4 w-4 text-rose-400" />
+                  <Activity className="h-4 w-4 text-rose-500" />
                   <div>
-                    <div className="text-xs font-semibold text-slate-100">Mô phỏng sinh lý</div>
-                    <div className="text-[11px] text-slate-400">Nhịp tim, hô hấp & chuyển động</div>
+                    <div className="text-xs font-semibold text-slate-800">Mô phỏng sinh lý</div>
+                    <div className="text-[11px] text-slate-500">Nhịp tim, hô hấp &amp; chuyển động</div>
                   </div>
                 </div>
                 <button
@@ -436,8 +431,8 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
                   onClick={onTogglePhysiology}
                   className={`rounded-full px-3 py-1 text-[11px] font-semibold transition ${
                     animatePhysiology
-                      ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
-                      : 'bg-slate-700 text-slate-300'
+                      ? 'border border-emerald-300 bg-emerald-50 text-emerald-700'
+                      : 'bg-slate-200 text-slate-600'
                   }`}
                 >
                   {animatePhysiology ? 'Đang chạy' : 'Tạm dừng'}
@@ -450,21 +445,21 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
         {activeTab === 'morph' && (
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                <Sparkles className="h-3.5 w-3.5 text-violet-400" />
+              <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                <Sparkles className="h-3.5 w-3.5 text-violet-600" />
                 Tham số biến thiên hình thái
               </div>
               <button
                 type="button"
                 onClick={onResetMorphs}
-                className="inline-flex items-center gap-1 rounded px-2 py-0.5 text-[11px] text-slate-300 hover:bg-slate-800"
+                className="inline-flex items-center gap-1 rounded px-2 py-0.5 text-[11px] font-medium text-slate-600 hover:bg-slate-100"
               >
                 <RotateCcw className="h-3 w-3" />
                 Mặc định
               </button>
             </div>
-            <p className="text-[11px] leading-relaxed text-slate-400">
-              Điều chỉnh trực tiếp kích thước, tỷ lệ cá thể hoặc biến thể bệnh lý trên mô hình 3D hiện tại theo thời gian thực.
+            <p className="text-[11px] leading-relaxed text-slate-500">
+              Điều chỉnh trực tiếp kích thước, tỷ lệ cá thể hoặc biến thể hình thái trên mô hình 3D hiện tại.
             </p>
 
             {specimen.morphParams.map((param) => {
@@ -472,11 +467,11 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
               return (
                 <div
                   key={param.id}
-                  className="rounded-lg border border-slate-800 bg-slate-800/50 p-3 space-y-1.5"
+                  className="rounded-xl border border-slate-200 bg-white p-3 shadow-2xs space-y-1.5"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-semibold text-slate-100">{param.label}</span>
-                    <span className="rounded bg-violet-500/15 px-1.5 py-0.5 font-mono text-[11px] text-violet-300">
+                    <span className="text-xs font-semibold text-slate-800">{param.label}</span>
+                    <span className="rounded bg-violet-50 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-violet-700">
                       {val.toFixed(2)}
                       {param.unit ?? ''}
                     </span>
@@ -488,9 +483,9 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
                     step={param.step}
                     value={val}
                     onChange={(e) => onMorphChange(param.id, parseFloat(e.target.value))}
-                    className="h-1.5 w-full cursor-pointer rounded-lg bg-slate-700"
+                    className="h-1.5 w-full cursor-pointer rounded-lg bg-slate-200"
                   />
-                  <p className="text-[11px] leading-relaxed text-slate-400">{param.description}</p>
+                  <p className="text-[11px] leading-relaxed text-slate-500">{param.description}</p>
                 </div>
               );
             })}

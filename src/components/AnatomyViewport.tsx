@@ -189,8 +189,8 @@ export const AnatomyViewport = React.forwardRef<AnatomyViewportHandle, AnatomyVi
       if (!container) return;
 
       const scene = new THREE.Scene();
-      scene.background = new THREE.Color(0x0b1220);
-      scene.fog = new THREE.FogExp2(0x0b1220, 0.048);
+      scene.background = new THREE.Color(0xeef3f8);
+      scene.fog = new THREE.FogExp2(0xeef3f8, 0.032);
       sceneRef.current = scene;
 
       const width = Math.max(container.clientWidth, 1);
@@ -220,7 +220,7 @@ export const AnatomyViewport = React.forwardRef<AnatomyViewportHandle, AnatomyVi
       const roomEnv = new RoomEnvironment();
       const envRT = pmrem.fromScene(roomEnv, 0.04);
       scene.environment = envRT.texture;
-      scene.environmentIntensity = 0.72;
+      scene.environmentIntensity = 0.58;
       roomEnv.dispose();
       pmrem.dispose();
 
@@ -246,11 +246,11 @@ export const AnatomyViewport = React.forwardRef<AnatomyViewportHandle, AnatomyVi
         }
       });
 
-      // Studio anatomical lighting
-      const hemi = new THREE.HemisphereLight(0xdbeafe, 0x1e293b, 0.85);
+      // Studio clinical white operating room lighting
+      const hemi = new THREE.HemisphereLight(0xffffff, 0xcbd5e1, 1.05);
       scene.add(hemi);
 
-      const keyLight = new THREE.DirectionalLight(0xfff7ed, 1.85);
+      const keyLight = new THREE.DirectionalLight(0xfffaf0, 1.75);
       keyLight.position.set(3.2, 4.8, 3.8);
       keyLight.castShadow = true;
       keyLight.shadow.mapSize.set(1024, 1024);
@@ -258,17 +258,17 @@ export const AnatomyViewport = React.forwardRef<AnatomyViewportHandle, AnatomyVi
       keyLight.shadow.camera.far = 14;
       scene.add(keyLight);
 
-      const fillLight = new THREE.DirectionalLight(0x93c5fd, 0.72);
+      const fillLight = new THREE.DirectionalLight(0xe0f2fe, 0.88);
       fillLight.position.set(-3.5, 2.2, 2.0);
       scene.add(fillLight);
 
-      const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.85);
+      const rimLight = new THREE.DirectionalLight(0xbae6fd, 0.75);
       rimLight.position.set(0.5, 2.5, -4.0);
       scene.add(rimLight);
 
-      // Laboratory floor & plinth
-      const grid = new THREE.GridHelper(6.5, 26, 0x1e293b, 0x0f172a);
-      grid.position.y = 0;
+      // Clean white laboratory floor grid
+      const grid = new THREE.GridHelper(6.5, 26, 0xcbd5e1, 0xe2e8f0);
+      grid.position.y = 0.001;
       scene.add(grid);
 
       const plinthGeo = new THREE.RingGeometry(0.55, 0.58, 48);
@@ -846,7 +846,7 @@ export const AnatomyViewport = React.forwardRef<AnatomyViewportHandle, AnatomyVi
     const hoveredPart = hoveredInfo ? specimen.parts[hoveredInfo.partId] : null;
 
     return (
-      <div className="relative h-full w-full overflow-hidden bg-slate-950 select-none">
+      <div className="relative h-full w-full overflow-hidden bg-slate-100 select-none">
         <div ref={containerRef} className="h-full w-full" />
 
         {/* Projected 3D Annotation Pins */}
@@ -862,16 +862,16 @@ export const AnatomyViewport = React.forwardRef<AnatomyViewportHandle, AnatomyVi
                   e.stopPropagation();
                   onSelectPin(pin.id);
                 }}
-                className={`absolute top-0 left-0 flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[11px] font-medium shadow-lg transition-colors ${
+                className={`absolute top-0 left-0 flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[11px] font-medium shadow-md transition-colors ${
                   isActive
-                    ? 'border-cyan-300 bg-cyan-500 text-slate-950'
+                    ? 'border-sky-600 bg-sky-600 text-white'
                     : pin.author === 'user'
-                    ? 'border-amber-400/80 bg-slate-900/90 text-amber-200 hover:bg-amber-500/20'
-                    : 'border-sky-400/60 bg-slate-900/85 text-sky-100 hover:bg-sky-500/20'
+                    ? 'border-amber-500 bg-white/95 text-amber-900 hover:bg-amber-50'
+                    : 'border-sky-500/50 bg-white/95 text-slate-800 hover:bg-sky-50'
                 }`}
                 style={{ opacity: 0 }}
               >
-                <span className="inline-flex h-4 w-4 items-center justify-center rounded-full bg-white/15 text-[10px] font-bold">
+                <span className="inline-flex h-4 w-4 items-center justify-center rounded-full bg-slate-900/10 text-[10px] font-bold">
                   {idx + 1}
                 </span>
                 <span className="max-w-[140px] truncate">{pin.label}</span>
@@ -882,7 +882,7 @@ export const AnatomyViewport = React.forwardRef<AnatomyViewportHandle, AnatomyVi
 
         {/* Streaming Model Progress Badge */}
         {loadProgress !== null && (
-          <div className="pointer-events-none absolute bottom-12 left-3 z-20 rounded-lg border border-sky-500/40 bg-slate-900/90 px-3 py-1.5 text-xs font-medium text-sky-200 shadow-lg backdrop-blur">
+          <div className="pointer-events-none absolute bottom-12 left-3 z-20 rounded-lg border border-sky-300 bg-white/95 px-3 py-1.5 text-xs font-medium text-sky-800 shadow-lg backdrop-blur">
             Đang tải dữ liệu lưới 3D y khoa... {loadProgress}%
           </div>
         )}
@@ -890,15 +890,15 @@ export const AnatomyViewport = React.forwardRef<AnatomyViewportHandle, AnatomyVi
         {/* Hover Floating Tooltip */}
         {hoveredInfo && hoveredPart && (
           <div
-            className="pointer-events-none absolute z-20 rounded-lg border border-sky-400/40 bg-slate-950/92 px-3 py-2 text-xs shadow-2xl backdrop-blur"
+            className="pointer-events-none absolute z-20 rounded-lg border border-sky-300 bg-white/95 px-3 py-2 text-xs shadow-xl backdrop-blur"
             style={{
               left: Math.min(hoveredInfo.x + 14, (containerRef.current?.clientWidth ?? 400) - 220),
               top: Math.max(hoveredInfo.y - 10, 12),
             }}
           >
-            <div className="font-semibold text-sky-200">{hoveredPart.name}</div>
-            <div className="text-[11px] italic text-slate-400">{hoveredPart.latinName}</div>
-            <div className="mt-1 text-[10px] text-cyan-300">
+            <div className="font-semibold text-slate-900">{hoveredPart.name}</div>
+            <div className="text-[11px] italic text-slate-500">{hoveredPart.latinName}</div>
+            <div className="mt-1 text-[10px] font-medium text-sky-700">
               {pinMode ? 'Nhấp để ghim chú thích tại điểm này' : 'Nhấp để xem chi tiết giải phẫu'}
             </div>
           </div>

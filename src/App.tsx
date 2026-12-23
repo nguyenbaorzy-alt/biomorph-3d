@@ -449,7 +449,7 @@ export function App() {
 
   return (
     <div
-      className="flex h-screen w-screen flex-col overflow-hidden bg-slate-950 text-slate-100"
+      className="flex h-screen w-screen flex-col overflow-hidden bg-slate-100 text-slate-900"
       onDragOver={(e) => {
         e.preventDefault();
         setIsDraggingGlb(true);
@@ -476,33 +476,36 @@ export function App() {
       />
 
       {/* Top Navigation & Specimen Toolbar */}
-      <header className="flex h-13 shrink-0 items-center justify-between gap-3 border-b border-slate-800 bg-slate-900/95 px-4">
+      <header className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-slate-200/90 bg-white/95 px-4 shadow-2xs backdrop-blur">
         <div className="flex items-center gap-3 min-w-0">
-          <div className="flex items-center gap-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-sky-400 to-cyan-600 text-slate-950 font-black text-sm shadow">
-              B3D
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-sky-500 via-cyan-500 to-teal-500 text-white font-black text-xs shadow-sm">
+              M3D
             </div>
             <div className="hidden sm:block">
-              <div className="text-sm font-bold tracking-tight text-slate-100">
-                BioMorph 3D
+              <div className="flex items-center gap-1.5 text-sm font-bold tracking-tight text-slate-900">
+                Mô Hình 3D
+                <span className="rounded-full border border-emerald-200 bg-emerald-50 px-1.5 py-0.5 text-[9px] font-semibold text-emerald-700">
+                  PHÒNG NGHIÊN CỨU
+                </span>
               </div>
-              <div className="text-[10px] text-slate-400">
-                Mô hình hóa & Giải phẫu Đa Mẫu vật
+              <div className="text-[10px] text-slate-500">
+                Giải Phẫu Phẫu Thuật &amp; Đa Mẫu Vật Trực Quan
               </div>
             </div>
           </div>
 
-          <div className="h-6 w-px bg-slate-800" />
+          <div className="h-6 w-px bg-slate-200" />
 
           {/* Primary Specimen Selector */}
           <div className="flex items-center gap-2">
-            <span className="text-[11px] font-medium text-sky-300">
+            <span className="text-[11px] font-semibold text-sky-700">
               {compareMode ? 'Mẫu A:' : 'Mẫu vật:'}
             </span>
             <select
               value={primarySpecimen.id}
               onChange={(e) => handleSelectPrimarySpecimen(e.target.value)}
-              className="rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1.5 text-xs font-medium text-slate-100 focus:border-sky-400 focus:outline-none"
+              className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-800 shadow-2xs focus:border-sky-500 focus:outline-none"
             >
               {renderSpecimenOptions()}
             </select>
@@ -511,14 +514,14 @@ export function App() {
           {/* Secondary Specimen Selector when comparing */}
           {compareMode && (
             <div className="flex items-center gap-2">
-              <span className="text-[11px] font-medium text-emerald-300">Mẫu B:</span>
+              <span className="text-[11px] font-semibold text-emerald-700">Mẫu B:</span>
               <select
                 value={secondarySpecimen.id}
                 onChange={(e) => {
                   setSecondaryId(e.target.value);
                   setSecondarySelectedPartId(null);
                 }}
-                className="rounded-lg border border-emerald-500/40 bg-slate-800 px-2.5 py-1.5 text-xs font-medium text-slate-100 focus:border-emerald-400 focus:outline-none"
+                className="rounded-lg border border-emerald-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-800 shadow-2xs focus:border-emerald-500 focus:outline-none"
               >
                 {renderSpecimenOptions()}
               </select>
@@ -535,8 +538,8 @@ export function App() {
                 onClick={() => setSyncCamera((v) => !v)}
                 className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition ${
                   syncCamera
-                    ? 'border-cyan-500/50 bg-cyan-500/15 text-cyan-200'
-                    : 'border-slate-700 bg-slate-800 text-slate-400'
+                    ? 'border-cyan-400 bg-cyan-50 text-cyan-800'
+                    : 'border-slate-300 bg-white text-slate-600'
                 }`}
                 title="Đồng bộ góc xoay camera giữa 2 mẫu vật"
               >
@@ -548,8 +551,8 @@ export function App() {
                 onClick={() => setSyncHomology((v) => !v)}
                 className={`hidden md:inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition ${
                   syncHomology
-                    ? 'border-emerald-500/50 bg-emerald-500/15 text-emerald-200'
-                    : 'border-slate-700 bg-slate-800 text-slate-400'
+                    ? 'border-emerald-400 bg-emerald-50 text-emerald-800'
+                    : 'border-slate-300 bg-white text-slate-600'
                 }`}
                 title="Tự động đối chiếu cơ quan tương đồng khi chọn bộ phận"
               >
@@ -563,8 +566,8 @@ export function App() {
             onClick={() => setCompareMode((v) => !v)}
             className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${
               compareMode
-                ? 'border-emerald-400 bg-emerald-500/20 text-emerald-200'
-                : 'border-slate-700 bg-slate-800 text-slate-200 hover:border-emerald-500/50'
+                ? 'border-emerald-500 bg-emerald-50 text-emerald-800'
+                : 'border-slate-300 bg-white text-slate-700 hover:border-emerald-500'
             }`}
           >
             {compareMode ? <Square className="h-3.5 w-3.5" /> : <Columns2 className="h-3.5 w-3.5" />}
@@ -574,7 +577,7 @@ export function App() {
           <button
             type="button"
             onClick={() => glbInputRef.current?.click()}
-            className="hidden lg:inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1.5 text-xs text-slate-200 hover:border-sky-500/50"
+            className="hidden lg:inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:border-sky-500"
           >
             <Upload className="h-3.5 w-3.5" />
             Nạp .GLB/.GLTF
@@ -583,7 +586,7 @@ export function App() {
           <button
             type="button"
             onClick={handleCaptureSnapshot}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1.5 text-xs text-slate-200 hover:border-sky-500/50"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:border-sky-500"
             title="Lưu ảnh chụp màn hình 3D hiện tại (.png)"
           >
             <Camera className="h-3.5 w-3.5" />
@@ -638,9 +641,9 @@ export function App() {
         />
 
         {/* Center 3D Viewport(s) */}
-        <main className="relative flex flex-1 min-w-0 bg-slate-950">
+        <main className="relative flex flex-1 min-w-0 bg-slate-100">
           {/* Viewport A */}
-          <div className="relative flex-1 min-w-0 border-r border-slate-800/80">
+          <div className="relative flex-1 min-w-0 border-r border-slate-200">
             <AnatomyViewport
               ref={viewportARef}
               specimen={primarySpecimen}
@@ -681,33 +684,33 @@ export function App() {
 
             {/* Viewport A HUD */}
             <div className="pointer-events-none absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
-              <div className="pointer-events-auto flex items-center gap-1 rounded-lg border border-slate-700/80 bg-slate-900/85 px-2 py-1 text-[11px] backdrop-blur">
-                <Compass className="h-3.5 w-3.5 text-sky-400 mr-1" />
+              <div className="pointer-events-auto flex items-center gap-1 rounded-lg border border-slate-200 bg-white/90 px-2 py-1 text-[11px] shadow-sm backdrop-blur">
+                <Compass className="mr-1 h-3.5 w-3.5 text-sky-600" />
                 <button
                   type="button"
                   onClick={() => viewportARef.current?.setViewPreset('front')}
-                  className="rounded px-1.5 py-0.5 text-slate-300 hover:bg-slate-800 hover:text-white"
+                  className="rounded px-1.5 py-0.5 font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900"
                 >
                   Trước
                 </button>
                 <button
                   type="button"
                   onClick={() => viewportARef.current?.setViewPreset('side')}
-                  className="rounded px-1.5 py-0.5 text-slate-300 hover:bg-slate-800 hover:text-white"
+                  className="rounded px-1.5 py-0.5 font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900"
                 >
                   Bên
                 </button>
                 <button
                   type="button"
                   onClick={() => viewportARef.current?.setViewPreset('top')}
-                  className="rounded px-1.5 py-0.5 text-slate-300 hover:bg-slate-800 hover:text-white"
+                  className="rounded px-1.5 py-0.5 font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900"
                 >
                   Trên
                 </button>
                 <button
                   type="button"
                   onClick={() => viewportARef.current?.resetCamera()}
-                  className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-sky-300 hover:bg-slate-800"
+                  className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-sky-700 hover:bg-sky-50"
                   title="Đặt lại camera mặc định"
                 >
                   <RotateCcw className="h-3 w-3" />
@@ -718,10 +721,10 @@ export function App() {
                 <button
                   type="button"
                   onClick={() => setPosture((p) => (p === 'supine' ? 'standing' : 'supine'))}
-                  className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-[11px] font-medium backdrop-blur transition ${
+                  className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-[11px] font-semibold shadow-sm backdrop-blur transition ${
                     posture === 'supine'
-                      ? 'border-cyan-400/70 bg-cyan-500/20 text-cyan-200'
-                      : 'border-slate-700/80 bg-slate-900/85 text-slate-300 hover:text-white'
+                      ? 'border-cyan-400 bg-cyan-50/95 text-cyan-800'
+                      : 'border-slate-200 bg-white/90 text-slate-700 hover:text-slate-900'
                   }`}
                   title="Chuyển đổi giữa tư thế nằm trên bàn giải phẫu và tư thế đứng"
                 >
@@ -733,10 +736,10 @@ export function App() {
                     setDrawMode((v) => !v);
                     setPinMode(false);
                   }}
-                  className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-[11px] font-medium backdrop-blur transition ${
+                  className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-[11px] font-semibold shadow-sm backdrop-blur transition ${
                     drawMode
-                      ? 'border-rose-400 bg-rose-500/25 text-rose-200'
-                      : 'border-slate-700/80 bg-slate-900/85 text-slate-300 hover:text-white'
+                      ? 'border-rose-400 bg-rose-50/95 text-rose-700'
+                      : 'border-slate-200 bg-white/90 text-slate-700 hover:text-slate-900'
                   }`}
                   title="Vẽ trực tiếp lên bề mặt mô hình 3D"
                 >
@@ -744,14 +747,14 @@ export function App() {
                   {drawMode ? 'Đang vẽ 3D' : 'Bút vẽ 3D'}
                 </button>
                 {drawMode && (
-                  <div className="flex items-center gap-1 rounded-lg border border-slate-700/80 bg-slate-900/90 px-1.5 py-1 backdrop-blur">
-                    {['#ef4444', '#38bdf8', '#facc15', '#4ade80'].map((c) => (
+                  <div className="flex items-center gap-1 rounded-lg border border-slate-200 bg-white/95 px-1.5 py-1 shadow-sm backdrop-blur">
+                    {['#ef4444', '#0284c7', '#eab308', '#16a34a'].map((c) => (
                       <button
                         key={c}
                         type="button"
                         onClick={() => setDrawColor(c)}
                         className={`h-3.5 w-3.5 rounded-full border ${
-                          drawColor === c ? 'border-white scale-110' : 'border-transparent opacity-70'
+                          drawColor === c ? 'border-slate-900 scale-110' : 'border-transparent opacity-75'
                         }`}
                         style={{ backgroundColor: c }}
                         title="Chọn màu nét vẽ 3D"
@@ -760,7 +763,7 @@ export function App() {
                     <button
                       type="button"
                       onClick={() => setClearDrawNonce((n) => n + 1)}
-                      className="ml-0.5 rounded p-0.5 text-slate-300 hover:text-white"
+                      className="ml-0.5 rounded p-0.5 text-slate-600 hover:text-slate-950"
                       title="Xóa các nét vẽ 3D"
                     >
                       <Eraser className="h-3 w-3" />
@@ -773,10 +776,10 @@ export function App() {
                     setPinMode((v) => !v);
                     setDrawMode(false);
                   }}
-                  className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-[11px] font-medium backdrop-blur transition ${
+                  className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-[11px] font-semibold shadow-sm backdrop-blur transition ${
                     pinMode
-                      ? 'border-amber-400 bg-amber-500/25 text-amber-200'
-                      : 'border-slate-700/80 bg-slate-900/85 text-slate-300 hover:text-white'
+                      ? 'border-amber-400 bg-amber-50/95 text-amber-800'
+                      : 'border-slate-200 bg-white/90 text-slate-700 hover:text-slate-900'
                   }`}
                 >
                   <MapPin className="h-3 w-3" />
@@ -786,14 +789,14 @@ export function App() {
             </div>
 
             {/* Bottom-Left Diagnostics & Legend */}
-            <div className="pointer-events-none absolute bottom-3 left-3 flex items-center gap-3 rounded-lg border border-slate-800/90 bg-slate-900/80 px-3 py-1.5 text-[11px] text-slate-400 backdrop-blur">
-              <span className="font-semibold text-sky-300">
+            <div className="pointer-events-none absolute bottom-3 left-3 flex items-center gap-3 rounded-lg border border-slate-200 bg-white/90 px-3 py-1.5 text-[11px] text-slate-600 shadow-sm backdrop-blur">
+              <span className="font-semibold text-sky-700">
                 {compareMode ? `A: ${primarySpecimen.name}` : primarySpecimen.name}
               </span>
               <span>•</span>
               <span>{diagnostics.meshCount} khối</span>
               <span>{diagnostics.triangleCount.toLocaleString()} tam giác</span>
-              <span className="text-emerald-400 font-mono">{diagnostics.fps} FPS</span>
+              <span className="font-mono font-semibold text-emerald-700">{diagnostics.fps} FPS</span>
             </div>
           </div>
 
@@ -837,13 +840,13 @@ export function App() {
               />
 
               <div className="pointer-events-none absolute top-3 left-3 flex items-center gap-2">
-                <div className="pointer-events-auto flex items-center gap-1 rounded-lg border border-emerald-500/40 bg-slate-900/85 px-2.5 py-1 text-[11px] backdrop-blur">
-                  <span className="font-semibold text-emerald-300">Mẫu B:</span>
-                  <span className="text-slate-200">{secondarySpecimen.badge}</span>
+                <div className="pointer-events-auto flex items-center gap-1 rounded-lg border border-emerald-300 bg-white/90 px-2.5 py-1 text-[11px] shadow-sm backdrop-blur">
+                  <span className="font-semibold text-emerald-700">Mẫu B:</span>
+                  <span className="text-slate-700">{secondarySpecimen.badge}</span>
                   <button
                     type="button"
                     onClick={() => viewportBRef.current?.resetCamera()}
-                    className="ml-1 rounded p-0.5 text-emerald-300 hover:bg-slate-800"
+                    className="ml-1 rounded p-0.5 text-emerald-700 hover:bg-emerald-50"
                     title="Đặt lại camera Mẫu B"
                   >
                     <RotateCcw className="h-3 w-3" />
@@ -851,7 +854,7 @@ export function App() {
                 </div>
               </div>
 
-              <div className="pointer-events-none absolute bottom-3 left-3 rounded-lg border border-slate-800/90 bg-slate-900/80 px-3 py-1.5 text-[11px] text-emerald-300 backdrop-blur">
+              <div className="pointer-events-none absolute bottom-3 left-3 rounded-lg border border-slate-200 bg-white/90 px-3 py-1.5 text-[11px] font-semibold text-emerald-700 shadow-sm backdrop-blur">
                 B: {secondarySpecimen.name}
               </div>
             </div>

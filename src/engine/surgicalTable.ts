@@ -9,11 +9,10 @@ function createEcgMonitorTexture(): THREE.CanvasTexture {
   canvas.height = 320;
   const ctx = canvas.getContext('2d')!;
 
-  ctx.fillStyle = '#040b14';
+  ctx.fillStyle = '#06101c';
   ctx.fillRect(0, 0, 512, 320);
 
-  // Subtle grid
-  ctx.strokeStyle = 'rgba(14, 165, 233, 0.12)';
+  ctx.strokeStyle = 'rgba(14, 165, 233, 0.14)';
   ctx.lineWidth = 1;
   for (let x = 0; x < 512; x += 24) {
     ctx.beginPath();
@@ -28,14 +27,12 @@ function createEcgMonitorTexture(): THREE.CanvasTexture {
     ctx.stroke();
   }
 
-  // Header bar
-  ctx.fillStyle = 'rgba(14, 165, 233, 0.18)';
+  ctx.fillStyle = 'rgba(14, 165, 233, 0.2)';
   ctx.fillRect(0, 0, 512, 36);
   ctx.fillStyle = '#7dd3fc';
   ctx.font = 'bold 16px monospace';
-  ctx.fillText('BIOMORPH TELEMETRY · ICU-01', 16, 23);
+  ctx.fillText('MO HINH 3D · OR-SUITE 01', 16, 23);
 
-  // ECG PQRST Waveform (green)
   ctx.strokeStyle = '#34d399';
   ctx.lineWidth = 3;
   ctx.beginPath();
@@ -53,7 +50,6 @@ function createEcgMonitorTexture(): THREE.CanvasTexture {
   }
   ctx.stroke();
 
-  // Pleth / Resp Waveform (cyan)
   ctx.strokeStyle = '#38bdf8';
   ctx.lineWidth = 2.5;
   ctx.beginPath();
@@ -64,7 +60,6 @@ function createEcgMonitorTexture(): THREE.CanvasTexture {
   }
   ctx.stroke();
 
-  // Right side readouts
   ctx.fillStyle = '#34d399';
   ctx.font = 'bold 42px monospace';
   ctx.fillText('72', 385, 118);
@@ -87,44 +82,34 @@ function createEcgMonitorTexture(): THREE.CanvasTexture {
   return tex;
 }
 
-function createFloorGlowTexture(): THREE.CanvasTexture {
-  const c = document.createElement('canvas');
-  c.width = 256;
-  c.height = 256;
-  const ctx = c.getContext('2d')!;
-  const grad = ctx.createRadialGradient(128, 128, 12, 128, 128, 124);
-  grad.addColorStop(0, 'rgba(56, 189, 248, 0.24)');
-  grad.addColorStop(0.55, 'rgba(14, 165, 233, 0.08)');
-  grad.addColorStop(1, 'rgba(2, 6, 23, 0)');
-  ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, 256, 256);
-  const tex = new THREE.CanvasTexture(c);
-  tex.needsUpdate = true;
-  return tex;
-}
-
 export function createSurgicalTheater(): THREE.Group {
   const group = new THREE.Group();
   const textures = getBioTextures();
 
   const steelMat = new THREE.MeshStandardMaterial({
-    color: 0xd1dbe6,
-    metalness: 0.88,
-    roughness: 0.22,
+    color: 0xdbe4ee,
+    metalness: 0.78,
+    roughness: 0.24,
     bumpMap: textures.steelBump,
     bumpScale: 0.002,
   });
 
-  const darkSteelMat = new THREE.MeshStandardMaterial({
-    color: 0x334155,
-    metalness: 0.8,
-    roughness: 0.32,
+  const whiteMedicalMat = new THREE.MeshStandardMaterial({
+    color: 0xf8fafc,
+    metalness: 0.08,
+    roughness: 0.35,
+  });
+
+  const lightTrimMat = new THREE.MeshStandardMaterial({
+    color: 0x94a3b8,
+    metalness: 0.55,
+    roughness: 0.35,
   });
 
   const sterilePadMat = new THREE.MeshStandardMaterial({
-    color: 0x0c4a5e,
+    color: 0x0e7490,
     roughness: 0.82,
-    metalness: 0.05,
+    metalness: 0.04,
   });
 
   const pillowMat = new THREE.MeshStandardMaterial({
@@ -134,31 +119,49 @@ export function createSurgicalTheater(): THREE.Group {
   });
 
   const ledGlowMat = new THREE.MeshBasicMaterial({
-    color: 0x22d3ee,
-  });
-
-  const lampHousingMat = new THREE.MeshStandardMaterial({
-    color: 0xe2e8f0,
-    metalness: 0.4,
-    roughness: 0.26,
+    color: 0x0ea5e9,
   });
 
   const lampGlowMat = new THREE.MeshBasicMaterial({
-    color: 0xf8fafc,
+    color: 0xffffff,
   });
 
-  // Floor radial spotlight pool under table
-  const floorPool = new THREE.Mesh(
-    new THREE.PlaneGeometry(3.4, 3.8),
-    new THREE.MeshBasicMaterial({
-      map: createFloorGlowTexture(),
-      transparent: true,
-      depthWrite: false,
+  // Clean White Clinical Operating Room Floor
+  const floorDisc = new THREE.Mesh(
+    new THREE.CircleGeometry(7.5, 64),
+    new THREE.MeshStandardMaterial({
+      color: 0xf1f5f9,
+      roughness: 0.65,
+      metalness: 0.05,
     })
   );
-  floorPool.rotation.x = -Math.PI / 2;
-  floorPool.position.y = 0.002;
-  group.add(floorPool);
+  floorDisc.rotation.x = -Math.PI / 2;
+  floorDisc.position.y = -0.002;
+  floorDisc.receiveShadow = true;
+  group.add(floorDisc);
+
+  // Subtle curved white operating theater wall backdrop behind head/side
+  const wallMat = new THREE.MeshStandardMaterial({
+    color: 0xf8fafc,
+    roughness: 0.85,
+    metalness: 0.02,
+    side: THREE.BackSide,
+  });
+  const roomWall = new THREE.Mesh(
+    new THREE.CylinderGeometry(5.6, 5.6, 3.6, 48, 1, true),
+    wallMat
+  );
+  roomWall.position.y = 1.8;
+  group.add(roomWall);
+
+  // Subtle frosted glass surgical room accent strip on floor
+  const floorRing = new THREE.Mesh(
+    new THREE.RingGeometry(1.42, 1.45, 64),
+    new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.35, side: THREE.DoubleSide })
+  );
+  floorRing.rotation.x = -Math.PI / 2;
+  floorRing.position.y = 0.002;
+  group.add(floorRing);
 
   // 1. Main Stainless Steel Dissection Table Top (0.86m wide x 2.08m long)
   const tableTop = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.042, 2.08), steelMat);
@@ -167,7 +170,7 @@ export function createSurgicalTheater(): THREE.Group {
   tableTop.castShadow = true;
   group.add(tableTop);
 
-  // Subtle cyan under-table clinical LED trim
+  // Subtle medical cyan LED trim under table
   const ledTrim = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.008, 2.0), ledGlowMat);
   ledTrim.position.set(0, TABLE_TOP_Y - 0.046, 0);
   group.add(ledTrim);
@@ -202,10 +205,10 @@ export function createSurgicalTheater(): THREE.Group {
   headrest.receiveShadow = true;
   group.add(headrest);
 
-  // Hydraulic pedestal & heavy floor base
+  // White & stainless hydraulic pedestal
   const column = new THREE.Mesh(
     new THREE.CylinderGeometry(0.11, 0.135, TABLE_TOP_Y - 0.08, 24),
-    darkSteelMat
+    whiteMedicalMat
   );
   column.position.set(0, (TABLE_TOP_Y - 0.08) * 0.5 + 0.04, 0);
   column.castShadow = true;
@@ -215,7 +218,7 @@ export function createSurgicalTheater(): THREE.Group {
   subFrame.position.set(0, TABLE_TOP_Y - 0.065, 0);
   group.add(subFrame);
 
-  const basePlate = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.045, 1.08), darkSteelMat);
+  const basePlate = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.045, 1.08), lightTrimMat);
   basePlate.position.set(0, 0.0225, 0);
   basePlate.receiveShadow = true;
   group.add(basePlate);
@@ -226,18 +229,16 @@ export function createSurgicalTheater(): THREE.Group {
 
   const trayPole = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.02, 0.88, 12), steelMat);
   trayPole.position.set(0, 0.44, 0);
-  const trayBase = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.18, 0.025, 18), darkSteelMat);
+  const trayBase = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.18, 0.025, 18), lightTrimMat);
   trayBase.position.set(0, 0.0125, 0);
   const trayTop = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.016, 0.48), steelMat);
   trayTop.position.set(-0.04, 0.88, 0);
   trayTop.receiveShadow = true;
   trayTop.castShadow = true;
 
-  // Sterile blue drape on tray
   const trayDrape = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.004, 0.42), sterilePadMat);
   trayDrape.position.set(-0.04, 0.89, 0);
 
-  // Surgical instruments: Scalpel, Forceps, Kidney Dish, Gauze
   const scalpelHandle = new THREE.Mesh(new THREE.BoxGeometry(0.011, 0.004, 0.14), steelMat);
   scalpelHandle.position.set(-0.11, 0.895, -0.05);
   scalpelHandle.rotation.y = 0.22;
@@ -255,23 +256,23 @@ export function createSurgicalTheater(): THREE.Group {
 
   const gauze = new THREE.Mesh(
     new THREE.BoxGeometry(0.09, 0.009, 0.09),
-    new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.92 })
+    new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.92 })
   );
   gauze.position.set(0.01, 0.896, 0.13);
 
   trayStand.add(trayPole, trayBase, trayTop, trayDrape, scalpelHandle, forceps, kidneyDish, gauze);
   group.add(trayStand);
 
-  // 3. Medical Vital-Signs / Telemetry Monitor Stand (opposite side near head)
+  // 3. White Clinical Vital-Signs / Telemetry Monitor Stand
   const monGroup = new THREE.Group();
   monGroup.position.set(-0.74, 0, -0.58);
   monGroup.rotation.y = 0.48;
 
-  const monBase = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.19, 0.028, 18), darkSteelMat);
+  const monBase = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.19, 0.028, 18), lightTrimMat);
   monBase.position.y = 0.014;
   const monPole = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.024, 1.32, 14), steelMat);
   monPole.position.y = 0.66;
-  const monBody = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.28, 0.036), darkSteelMat);
+  const monBody = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.28, 0.036), whiteMedicalMat);
   monBody.position.set(0, 1.34, 0);
   monBody.castShadow = true;
 
@@ -284,19 +285,19 @@ export function createSurgicalTheater(): THREE.Group {
   monGroup.add(monBase, monPole, monBody, monScreen);
   group.add(monGroup);
 
-  // 4. Overhead Shadowless Surgical Lamp Ring
+  // 4. Overhead White Shadowless Surgical Lamp Ring
   const lampGroup = new THREE.Group();
   lampGroup.position.set(0, 2.38, 0);
   const lampRing = new THREE.Mesh(
     new THREE.CylinderGeometry(0.36, 0.4, 0.06, 28),
-    lampHousingMat
+    whiteMedicalMat
   );
   const lampFace = new THREE.Mesh(
     new THREE.CylinderGeometry(0.32, 0.32, 0.01, 24),
     lampGlowMat
   );
   lampFace.position.y = -0.031;
-  const lampArm = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.9, 10), darkSteelMat);
+  const lampArm = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.9, 10), steelMat);
   lampArm.position.y = 0.48;
   lampGroup.add(lampRing, lampFace, lampArm);
   group.add(lampGroup);

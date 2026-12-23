@@ -149,16 +149,16 @@ export const InspectorSidebar: React.FC<InspectorSidebarProps> = ({
   const activeVideo = REFERENCE_VIDEOS.find((v) => v.id === activeVideoId) ?? null;
 
   return (
-    <aside className="glass-panel flex h-full w-92 shrink-0 flex-col border-l border-slate-800/80">
+    <aside className="glass-panel flex h-full w-92 shrink-0 flex-col border-l border-slate-200/90">
       {/* 5-Tab Bar */}
-      <div className="grid grid-cols-5 border-b border-slate-800 bg-slate-950/50 p-1 text-[11px] font-medium">
+      <div className="grid grid-cols-5 border-b border-slate-200 bg-slate-100/80 p-1 text-[11px] font-semibold">
         <button
           type="button"
           onClick={() => setRightTab('inspect')}
           className={`flex flex-col items-center justify-center gap-0.5 rounded-md py-1.5 transition ${
             rightTab === 'inspect'
-              ? 'bg-sky-500/20 text-sky-300'
-              : 'text-slate-400 hover:text-slate-200'
+              ? 'bg-white text-sky-700 shadow-xs'
+              : 'text-slate-500 hover:text-slate-800'
           }`}
         >
           <Crosshair className="h-3.5 w-3.5" />
@@ -169,8 +169,8 @@ export const InspectorSidebar: React.FC<InspectorSidebarProps> = ({
           onClick={() => setRightTab('pins')}
           className={`flex flex-col items-center justify-center gap-0.5 rounded-md py-1.5 transition ${
             rightTab === 'pins'
-              ? 'bg-amber-500/20 text-amber-300'
-              : 'text-slate-400 hover:text-slate-200'
+              ? 'bg-white text-amber-700 shadow-xs'
+              : 'text-slate-500 hover:text-slate-800'
           }`}
         >
           <MapPin className="h-3.5 w-3.5" />
@@ -181,8 +181,8 @@ export const InspectorSidebar: React.FC<InspectorSidebarProps> = ({
           onClick={() => setRightTab('compare')}
           className={`flex flex-col items-center justify-center gap-0.5 rounded-md py-1.5 transition ${
             rightTab === 'compare'
-              ? 'bg-emerald-500/20 text-emerald-300'
-              : 'text-slate-400 hover:text-slate-200'
+              ? 'bg-white text-emerald-700 shadow-xs'
+              : 'text-slate-500 hover:text-slate-800'
           }`}
         >
           <GitCompare className="h-3.5 w-3.5" />
@@ -193,8 +193,8 @@ export const InspectorSidebar: React.FC<InspectorSidebarProps> = ({
           onClick={() => setRightTab('quiz')}
           className={`flex flex-col items-center justify-center gap-0.5 rounded-md py-1.5 transition ${
             rightTab === 'quiz'
-              ? 'bg-violet-500/20 text-violet-300'
-              : 'text-slate-400 hover:text-slate-200'
+              ? 'bg-white text-violet-700 shadow-xs'
+              : 'text-slate-500 hover:text-slate-800'
           }`}
         >
           <HelpCircle className="h-3.5 w-3.5" />
@@ -205,8 +205,8 @@ export const InspectorSidebar: React.FC<InspectorSidebarProps> = ({
           onClick={() => setRightTab('video')}
           className={`flex flex-col items-center justify-center gap-0.5 rounded-md py-1.5 transition ${
             rightTab === 'video'
-              ? 'bg-rose-500/20 text-rose-300'
-              : 'text-slate-400 hover:text-slate-200'
+              ? 'bg-white text-rose-700 shadow-xs'
+              : 'text-slate-500 hover:text-slate-800'
           }`}
         >
           <Video className="h-3.5 w-3.5" />
@@ -219,12 +219,12 @@ export const InspectorSidebar: React.FC<InspectorSidebarProps> = ({
           <>
             {selectedPart ? (
               <div className="space-y-3">
-                <div className="rounded-xl border border-sky-500/30 bg-slate-950/70 p-3.5">
+                <div className="rounded-xl border border-sky-200 bg-sky-50/60 p-3.5">
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-800 px-2 py-0.5 text-[10px] font-medium text-sky-300">
+                      <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2 py-0.5 text-[10px] font-semibold text-sky-700">
                         <span
-                          className="h-2 w-2 rounded-full"
+                          className="h-2 w-2 rounded-full ring-1 ring-slate-300"
                           style={{
                             backgroundColor:
                               ORGAN_SYSTEMS.find((s) => s.id === selectedPart.system)?.color ??
@@ -233,15 +233,15 @@ export const InspectorSidebar: React.FC<InspectorSidebarProps> = ({
                         />
                         {ORGAN_SYSTEMS.find((s) => s.id === selectedPart.system)?.name}
                       </span>
-                      <h3 className="mt-1.5 text-sm font-bold text-slate-100">
+                      <h3 className="mt-1.5 text-sm font-bold text-slate-900">
                         {selectedPart.name}
                       </h3>
-                      <p className="text-[11px] italic text-slate-400">{selectedPart.latinName}</p>
+                      <p className="text-[11px] italic text-slate-500">{selectedPart.latinName}</p>
                     </div>
                     <button
                       type="button"
                       onClick={() => onSelectPart(null)}
-                      className="rounded px-1.5 py-0.5 text-[11px] text-slate-400 hover:bg-slate-800 hover:text-slate-200"
+                      className="rounded px-2 py-0.5 text-[11px] font-medium text-slate-500 hover:bg-white hover:text-slate-900"
                     >
                       Danh sách
                     </button>
@@ -251,7 +251,7 @@ export const InspectorSidebar: React.FC<InspectorSidebarProps> = ({
                     <button
                       type="button"
                       onClick={() => onFocusPart(selectedPart.id)}
-                      className="flex flex-1 items-center justify-center gap-1 rounded-md border border-sky-500/40 bg-sky-500/15 py-1.5 text-xs font-medium text-sky-200 hover:bg-sky-500/25"
+                      className="flex flex-1 items-center justify-center gap-1 rounded-lg border border-sky-300 bg-white py-1.5 text-xs font-semibold text-sky-700 hover:bg-sky-50"
                     >
                       <Focus className="h-3.5 w-3.5" />
                       Phóng to vào
@@ -259,10 +259,10 @@ export const InspectorSidebar: React.FC<InspectorSidebarProps> = ({
                     <button
                       type="button"
                       onClick={() => onToggleIsolatePart(selectedPart.id)}
-                      className={`flex flex-1 items-center justify-center gap-1 rounded-md border py-1.5 text-xs font-medium transition ${
+                      className={`flex flex-1 items-center justify-center gap-1 rounded-lg border py-1.5 text-xs font-semibold transition ${
                         isolatedPartId === selectedPart.id
-                          ? 'border-amber-400 bg-amber-500/20 text-amber-200'
-                          : 'border-slate-700 bg-slate-800 text-slate-200 hover:border-slate-600'
+                          ? 'border-amber-400 bg-amber-50 text-amber-800'
+                          : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'
                       }`}
                     >
                       {isolatedPartId === selectedPart.id ? 'Bỏ cô lập' : 'Cô lập khối'}
@@ -274,50 +274,50 @@ export const InspectorSidebar: React.FC<InspectorSidebarProps> = ({
                   {selectedPart.metrics.map((m) => (
                     <div
                       key={m.label}
-                      className="flex items-center justify-between rounded-lg border border-slate-800 bg-slate-800/40 px-3 py-1.5 text-xs"
+                      className="flex items-center justify-between rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs shadow-2xs"
                     >
-                      <span className="text-slate-400">{m.label}</span>
-                      <span className="font-semibold text-slate-100">{m.value}</span>
+                      <span className="text-slate-500">{m.label}</span>
+                      <span className="font-semibold text-slate-800">{m.value}</span>
                     </div>
                   ))}
                 </div>
 
                 <div className="space-y-2.5 text-xs leading-relaxed">
-                  <div className="rounded-lg border border-slate-800 bg-slate-900/70 p-3">
-                    <div className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-sky-300">
-                      Chức năng & Tổng quan
+                  <div className="rounded-xl border border-slate-200 bg-white p-3 shadow-2xs">
+                    <div className="mb-1 text-[11px] font-bold uppercase tracking-wide text-sky-700">
+                      Chức năng &amp; Tổng quan
                     </div>
-                    <p className="text-slate-200">{selectedPart.summary}</p>
+                    <p className="text-slate-700">{selectedPart.summary}</p>
                   </div>
 
-                  <div className="rounded-lg border border-slate-800 bg-slate-900/70 p-3">
-                    <div className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-cyan-300">
+                  <div className="rounded-xl border border-slate-200 bg-white p-3 shadow-2xs">
+                    <div className="mb-1 text-[11px] font-bold uppercase tracking-wide text-cyan-700">
                       Cấu trúc giải phẫu chi tiết
                     </div>
-                    <p className="text-slate-300">{selectedPart.structureDetails}</p>
+                    <p className="text-slate-600">{selectedPart.structureDetails}</p>
                   </div>
 
-                  <div className="rounded-lg border border-slate-800 bg-slate-900/70 p-3">
-                    <div className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-emerald-300">
+                  <div className="rounded-xl border border-slate-200 bg-white p-3 shadow-2xs">
+                    <div className="mb-1 text-[11px] font-bold uppercase tracking-wide text-emerald-700">
                       Đặc thù theo loài / biến thể
                     </div>
-                    <p className="text-slate-300">{selectedPart.speciesNotes}</p>
+                    <p className="text-slate-600">{selectedPart.speciesNotes}</p>
                   </div>
 
-                  <div className="rounded-lg border border-slate-800 bg-slate-900/70 p-3">
-                    <div className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-violet-300">
-                      Biến thiên cá thể & Bệnh lý
+                  <div className="rounded-xl border border-slate-200 bg-white p-3 shadow-2xs">
+                    <div className="mb-1 text-[11px] font-bold uppercase tracking-wide text-violet-700">
+                      Biến thiên cá thể &amp; Bệnh lý
                     </div>
-                    <p className="text-slate-300">{selectedPart.pathologyOrVariation}</p>
+                    <p className="text-slate-600">{selectedPart.pathologyOrVariation}</p>
                   </div>
                 </div>
               </div>
             ) : (
               <div className="space-y-2.5">
-                <div className="rounded-lg border border-slate-800 bg-slate-950/60 p-3 text-xs text-slate-300">
+                <div className="rounded-xl border border-sky-200 bg-sky-50/70 p-3 text-xs text-slate-700">
                   Nhấp trực tiếp lên mô hình 3D hoặc tìm kiếm bên dưới để xem giải phẫu chi tiết.
                 </div>
-                <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
                   Danh mục bộ phận ({filteredParts.length})
                 </div>
                 {partList.length > 10 && (
@@ -328,7 +328,7 @@ export const InspectorSidebar: React.FC<InspectorSidebarProps> = ({
                       value={partSearch}
                       onChange={(e) => setPartSearch(e.target.value)}
                       placeholder="Tìm tên bộ phận / Latinh / mã..."
-                      className="w-full rounded-lg border border-slate-700 bg-slate-950 py-1.5 pr-3 pl-8 text-xs text-slate-100 placeholder:text-slate-500 focus:border-sky-400 focus:outline-none"
+                      className="w-full rounded-lg border border-slate-300 bg-white py-1.5 pr-3 pl-8 text-xs text-slate-900 placeholder:text-slate-400 focus:border-sky-500 focus:outline-none"
                     />
                   </div>
                 )}
@@ -343,18 +343,18 @@ export const InspectorSidebar: React.FC<InspectorSidebarProps> = ({
                           onSelectPart(part.id);
                           onFocusPart(part.id);
                         }}
-                        className="flex w-full items-center justify-between gap-2 rounded-lg border border-slate-800 bg-slate-800/45 px-3 py-2 text-left transition hover:border-sky-500/40 hover:bg-slate-800"
+                        className="flex w-full items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-left shadow-2xs transition hover:border-sky-400 hover:bg-sky-50/50"
                       >
                         <div className="min-w-0">
-                          <div className="truncate text-xs font-semibold text-slate-100">
+                          <div className="truncate text-xs font-semibold text-slate-800">
                             {part.name}
                           </div>
-                          <div className="truncate text-[10px] italic text-slate-400">
+                          <div className="truncate text-[10px] italic text-slate-500">
                             {part.latinName}
                           </div>
                         </div>
                         <span
-                          className="h-2.5 w-2.5 shrink-0 rounded-full"
+                          className="h-2.5 w-2.5 shrink-0 rounded-full ring-1 ring-slate-300"
                           style={{ backgroundColor: sys?.color ?? '#94a3b8' }}
                           title={sys?.name}
                         />
@@ -362,7 +362,7 @@ export const InspectorSidebar: React.FC<InspectorSidebarProps> = ({
                     );
                   })}
                   {filteredParts.length > 80 && (
-                    <div className="py-2 text-center text-[11px] text-slate-400">
+                    <div className="py-2 text-center text-[11px] text-slate-500">
                       Hiển thị 80 / {filteredParts.length} kết quả — nhập từ khóa để thu hẹp.
                     </div>
                   )}
@@ -379,8 +379,8 @@ export const InspectorSidebar: React.FC<InspectorSidebarProps> = ({
               onClick={onTogglePinMode}
               className={`flex w-full items-center justify-center gap-2 rounded-lg border py-2 text-xs font-semibold transition ${
                 pinMode
-                  ? 'border-amber-400 bg-amber-500/20 text-amber-200'
-                  : 'border-slate-700 bg-slate-800 text-slate-200 hover:border-amber-400/50'
+                  ? 'border-amber-500 bg-amber-50 text-amber-800'
+                  : 'border-slate-300 bg-white text-slate-700 hover:border-amber-400'
               }`}
             >
               <Plus className="h-4 w-4" />
@@ -393,12 +393,12 @@ export const InspectorSidebar: React.FC<InspectorSidebarProps> = ({
               <button
                 type="button"
                 onClick={onExportPins}
-                className="flex flex-1 items-center justify-center gap-1 rounded border border-slate-700 bg-slate-800/70 py-1.5 text-slate-300 hover:text-white"
+                className="flex flex-1 items-center justify-center gap-1 rounded-lg border border-slate-300 bg-white py-1.5 font-medium text-slate-700 hover:text-slate-950"
               >
                 <Download className="h-3.5 w-3.5" />
                 Xuất JSON
               </button>
-              <label className="flex flex-1 cursor-pointer items-center justify-center gap-1 rounded border border-slate-700 bg-slate-800/70 py-1.5 text-slate-300 hover:text-white">
+              <label className="flex flex-1 cursor-pointer items-center justify-center gap-1 rounded-lg border border-slate-300 bg-white py-1.5 font-medium text-slate-700 hover:text-slate-950">
                 <Upload className="h-3.5 w-3.5" />
                 Nạp JSON
                 <input
@@ -411,16 +411,16 @@ export const InspectorSidebar: React.FC<InspectorSidebarProps> = ({
             </div>
 
             {activePin && (
-              <div className="rounded-lg border border-amber-400/40 bg-slate-950/80 p-3 space-y-2">
+              <div className="rounded-xl border border-amber-300 bg-amber-50/60 p-3 space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-semibold uppercase text-amber-300">
+                  <span className="text-[11px] font-bold uppercase text-amber-800">
                     Chỉnh sửa chú thích ghim
                   </span>
                   {activePin.author === 'user' && (
                     <button
                       type="button"
                       onClick={() => onDeletePin(activePin.id)}
-                      className="rounded p-1 text-rose-400 hover:bg-rose-500/15"
+                      className="rounded p-1 text-rose-600 hover:bg-rose-100"
                       title="Xóa ghim này"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
@@ -431,14 +431,14 @@ export const InspectorSidebar: React.FC<InspectorSidebarProps> = ({
                   type="text"
                   value={activePin.label}
                   onChange={(e) => onUpdatePinNote(activePin.id, e.target.value, activePin.note)}
-                  className="w-full rounded border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-slate-100 focus:border-amber-400 focus:outline-none"
+                  className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-amber-500 focus:outline-none"
                   placeholder="Tiêu đề ghim..."
                 />
                 <textarea
                   rows={3}
                   value={activePin.note}
                   onChange={(e) => onUpdatePinNote(activePin.id, activePin.label, e.target.value)}
-                  className="w-full rounded border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-slate-200 focus:border-amber-400 focus:outline-none"
+                  className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-700 focus:border-amber-500 focus:outline-none"
                   placeholder="Ghi chú học tập..."
                 />
               </div>
@@ -455,28 +455,28 @@ export const InspectorSidebar: React.FC<InspectorSidebarProps> = ({
                   }}
                   className={`flex w-full items-start gap-2.5 rounded-lg border p-2.5 text-left transition ${
                     pin.id === activePinId
-                      ? 'border-amber-400/60 bg-amber-500/10'
-                      : 'border-slate-800 bg-slate-800/45 hover:border-slate-700'
+                      ? 'border-amber-400 bg-amber-50'
+                      : 'border-slate-200 bg-white hover:border-slate-300'
                   }`}
                 >
-                  <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-slate-700 text-[10px] font-bold text-slate-100">
+                  <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-slate-200 text-[10px] font-bold text-slate-800">
                     {idx + 1}
                   </span>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="truncate text-xs font-semibold text-slate-100">
+                      <span className="truncate text-xs font-semibold text-slate-800">
                         {pin.label}
                       </span>
-                      <span className="text-[10px] text-slate-400">
+                      <span className="text-[10px] text-slate-500">
                         {pin.author === 'preset' ? 'Mẫu chuẩn' : 'Cá nhân'}
                       </span>
                     </div>
-                    <p className="mt-0.5 line-clamp-2 text-[11px] text-slate-400">{pin.note}</p>
+                    <p className="mt-0.5 line-clamp-2 text-[11px] text-slate-500">{pin.note}</p>
                   </div>
                 </button>
               ))}
               {pins.length === 0 && (
-                <p className="py-4 text-center text-xs text-slate-500">
+                <p className="py-4 text-center text-xs text-slate-400">
                   Chưa có ghim chú thích nào cho mẫu vật này.
                 </p>
               )}
@@ -487,27 +487,27 @@ export const InspectorSidebar: React.FC<InspectorSidebarProps> = ({
         {rightTab === 'compare' && (
           <div className="space-y-3">
             {!compareMode || !secondarySpecimen ? (
-              <div className="rounded-lg border border-slate-800 bg-slate-950/70 p-3.5 text-xs leading-relaxed text-slate-300">
-                Bật chế độ <strong className="text-emerald-300">So sánh Song song</strong> ở thanh công cụ phía trên để đặt hai mẫu vật cạnh nhau và đối chiếu cơ quan tương đồng.
+              <div className="rounded-xl border border-slate-200 bg-white p-3.5 text-xs leading-relaxed text-slate-600">
+                Bật chế độ <strong className="text-emerald-700">So sánh Song song</strong> ở thanh công cụ phía trên để đặt hai mẫu vật cạnh nhau và đối chiếu cơ quan tương đồng.
               </div>
             ) : (
               <>
-                <div className="rounded-lg border border-emerald-500/30 bg-emerald-950/25 p-3 text-xs">
-                  <div className="text-[11px] font-semibold uppercase tracking-wide text-emerald-300">
+                <div className="rounded-xl border border-emerald-200 bg-emerald-50/60 p-3 text-xs">
+                  <div className="text-[11px] font-bold uppercase tracking-wide text-emerald-800">
                     Đối chiếu hình thái tổng thể
                   </div>
                   <div className="mt-2 grid grid-cols-2 gap-2">
-                    <div className="rounded bg-slate-900/80 p-2">
-                      <div className="text-[10px] text-sky-300">Mẫu A (Trái)</div>
-                      <div className="font-semibold text-slate-100">{specimen.name}</div>
-                      <div className="mt-1 text-[11px] text-slate-400">
+                    <div className="rounded-lg border border-slate-200 bg-white p-2">
+                      <div className="text-[10px] font-semibold text-sky-700">Mẫu A (Trái)</div>
+                      <div className="font-semibold text-slate-900">{specimen.name}</div>
+                      <div className="mt-1 text-[11px] text-slate-500">
                         {specimen.morphologySummary}
                       </div>
                     </div>
-                    <div className="rounded bg-slate-900/80 p-2">
-                      <div className="text-[10px] text-emerald-300">Mẫu B (Phải)</div>
-                      <div className="font-semibold text-slate-100">{secondarySpecimen.name}</div>
-                      <div className="mt-1 text-[11px] text-slate-400">
+                    <div className="rounded-lg border border-slate-200 bg-white p-2">
+                      <div className="text-[10px] font-semibold text-emerald-700">Mẫu B (Phải)</div>
+                      <div className="font-semibold text-slate-900">{secondarySpecimen.name}</div>
+                      <div className="mt-1 text-[11px] text-slate-500">
                         {secondarySpecimen.morphologySummary}
                       </div>
                     </div>
@@ -515,28 +515,28 @@ export const InspectorSidebar: React.FC<InspectorSidebarProps> = ({
                 </div>
 
                 {selectedPart && secondaryPart ? (
-                  <div className="space-y-2 rounded-lg border border-slate-800 bg-slate-900/75 p-3 text-xs">
-                    <div className="text-[11px] font-semibold uppercase tracking-wide text-cyan-300">
+                  <div className="space-y-2 rounded-xl border border-slate-200 bg-white p-3 text-xs">
+                    <div className="text-[11px] font-bold uppercase tracking-wide text-cyan-700">
                       Cơ quan tương đồng:{' '}
                       {HOMOLOGY_LABELS[selectedPart.homologyGroup] ?? selectedPart.homologyGroup}
                     </div>
                     <div className="space-y-2">
-                      <div className="rounded border border-sky-500/20 bg-slate-950/70 p-2.5">
-                        <div className="font-semibold text-sky-200">
+                      <div className="rounded-lg border border-sky-200 bg-sky-50/50 p-2.5">
+                        <div className="font-semibold text-sky-800">
                           {specimen.badge}: {selectedPart.name}
                         </div>
-                        <p className="mt-1 text-slate-300">{selectedPart.speciesNotes}</p>
+                        <p className="mt-1 text-slate-700">{selectedPart.speciesNotes}</p>
                       </div>
-                      <div className="rounded border border-emerald-500/20 bg-slate-950/70 p-2.5">
-                        <div className="font-semibold text-emerald-200">
+                      <div className="rounded-lg border border-emerald-200 bg-emerald-50/50 p-2.5">
+                        <div className="font-semibold text-emerald-800">
                           {secondarySpecimen.badge}: {secondaryPart.name}
                         </div>
-                        <p className="mt-1 text-slate-300">{secondaryPart.speciesNotes}</p>
+                        <p className="mt-1 text-slate-700">{secondaryPart.speciesNotes}</p>
                       </div>
                     </div>
                   </div>
                 ) : (
-                  <div className="rounded-lg border border-slate-800 bg-slate-900/60 p-3 text-xs text-slate-400">
+                  <div className="rounded-xl border border-slate-200 bg-white p-3 text-xs text-slate-500">
                     Nhấp vào bất kỳ bộ phận nào trên Mẫu A hoặc Mẫu B để xem bảng phân tích tương đồng giải phẫu.
                   </div>
                 )}
@@ -547,19 +547,19 @@ export const InspectorSidebar: React.FC<InspectorSidebarProps> = ({
 
         {rightTab === 'quiz' && (
           <div className="space-y-3">
-            <div className="rounded-xl border border-violet-500/30 bg-slate-950/70 p-3.5">
+            <div className="rounded-xl border border-violet-200 bg-violet-50/60 p-3.5">
               <div className="flex items-center justify-between">
-                <div className="flex items-center gap-1.5 text-xs font-bold text-violet-300">
+                <div className="flex items-center gap-1.5 text-xs font-bold text-violet-800">
                   <Sparkles className="h-4 w-4" />
                   Kiểm tra Giải phẫu 3D
                 </div>
-                <span className="rounded-full bg-violet-500/20 px-2 py-0.5 text-[11px] font-semibold text-violet-200">
+                <span className="rounded-full border border-violet-200 bg-white px-2 py-0.5 text-[11px] font-semibold text-violet-700">
                   Điểm: {quizScore.correct}/{quizScore.total} · Chuỗi {quizScore.streak}
                 </span>
               </div>
-              <p className="mt-1.5 text-xs text-slate-400">
+              <p className="mt-1.5 text-xs text-slate-600">
                 Hệ thống sẽ nêu tên bộ phận trên mẫu vật hiện tại. Hãy xoay/bóc tách lớp và{' '}
-                <strong className="text-slate-200">nhấp trực tiếp lên đúng bộ phận</strong> trong khung nhìn 3D!
+                <strong className="text-slate-900">nhấp trực tiếp lên đúng bộ phận</strong> trong khung nhìn 3D!
               </p>
 
               <div className="mt-3 flex gap-2">
@@ -575,7 +575,7 @@ export const InspectorSidebar: React.FC<InspectorSidebarProps> = ({
                   <button
                     type="button"
                     onClick={() => onStartQuizQuestion(null)}
-                    className="rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-xs text-slate-300 hover:text-white"
+                    className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50"
                   >
                     Dừng
                   </button>
@@ -584,25 +584,25 @@ export const InspectorSidebar: React.FC<InspectorSidebarProps> = ({
             </div>
 
             {quizActive && quizTargetPart && (
-              <div className="space-y-3 rounded-xl border border-slate-700 bg-slate-800/60 p-3.5 text-xs">
-                <div className="text-[11px] font-semibold uppercase tracking-wide text-cyan-300">
+              <div className="space-y-3 rounded-xl border border-slate-200 bg-white p-3.5 text-xs shadow-2xs">
+                <div className="text-[11px] font-bold uppercase tracking-wide text-cyan-700">
                   Hãy tìm và nhấp chọn trên mô hình 3D:
                 </div>
-                <div className="text-base font-bold text-slate-100">{quizTargetPart.name}</div>
-                <div className="italic text-slate-400">{quizTargetPart.latinName}</div>
-                <div className="rounded bg-slate-900/80 p-2.5 text-[11px] text-slate-300">
+                <div className="text-base font-bold text-slate-900">{quizTargetPart.name}</div>
+                <div className="italic text-slate-500">{quizTargetPart.latinName}</div>
+                <div className="rounded-lg border border-slate-200 bg-slate-50 p-2.5 text-[11px] text-slate-700">
                   Hệ cơ quan:{' '}
-                  <strong className="text-sky-300">
+                  <strong className="text-sky-700">
                     {ORGAN_SYSTEMS.find((s) => s.id === quizTargetPart.system)?.name}
                   </strong>
-                  <div className="mt-1 text-slate-400">{quizTargetPart.summary}</div>
+                  <div className="mt-1 text-slate-600">{quizTargetPart.summary}</div>
                 </div>
 
                 <div className="flex gap-2">
                   <button
                     type="button"
                     onClick={() => onFocusPart(quizTargetPart.id)}
-                    className="flex flex-1 items-center justify-center gap-1 rounded-lg border border-sky-500/40 bg-sky-500/15 py-1.5 font-medium text-sky-200 hover:bg-sky-500/25"
+                    className="flex flex-1 items-center justify-center gap-1 rounded-lg border border-sky-300 bg-sky-50 py-1.5 font-semibold text-sky-700 hover:bg-sky-100"
                   >
                     <Focus className="h-3.5 w-3.5" />
                     Gợi ý góc nhìn
@@ -610,7 +610,7 @@ export const InspectorSidebar: React.FC<InspectorSidebarProps> = ({
                   <button
                     type="button"
                     onClick={() => onStartQuizQuestion(pickRandomQuizPartId())}
-                    className="flex-1 rounded-lg border border-slate-700 bg-slate-900 py-1.5 font-medium text-slate-300 hover:text-white"
+                    className="flex-1 rounded-lg border border-slate-300 bg-white py-1.5 font-semibold text-slate-700 hover:bg-slate-50"
                   >
                     Bỏ qua
                   </button>
@@ -620,14 +620,14 @@ export const InspectorSidebar: React.FC<InspectorSidebarProps> = ({
                   <div
                     className={`flex items-start gap-2 rounded-lg border p-2.5 ${
                       quizFeedback.correct
-                        ? 'border-emerald-500/50 bg-emerald-950/50 text-emerald-200'
-                        : 'border-rose-500/50 bg-rose-950/50 text-rose-200'
+                        ? 'border-emerald-300 bg-emerald-50 text-emerald-800'
+                        : 'border-rose-300 bg-rose-50 text-rose-800'
                     }`}
                   >
                     {quizFeedback.correct ? (
-                      <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400 mt-0.5" />
+                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
                     ) : (
-                      <XCircle className="h-4 w-4 shrink-0 text-rose-400 mt-0.5" />
+                      <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" />
                     )}
                     <div>
                       <div className="font-semibold">
@@ -639,7 +639,7 @@ export const InspectorSidebar: React.FC<InspectorSidebarProps> = ({
                         <button
                           type="button"
                           onClick={() => onStartQuizQuestion(pickRandomQuizPartId())}
-                          className="mt-1 underline text-emerald-300 hover:text-white"
+                          className="mt-1 font-semibold text-emerald-700 underline hover:text-emerald-900"
                         >
                           Chuyển sang câu tiếp theo →
                         </button>
@@ -667,10 +667,10 @@ export const InspectorSidebar: React.FC<InspectorSidebarProps> = ({
                   key={f.id}
                   type="button"
                   onClick={() => setVideoFilter(f.id)}
-                  className={`rounded border py-1.5 font-medium transition ${
+                  className={`rounded-md border py-1.5 font-semibold transition ${
                     videoFilter === f.id
-                      ? 'border-rose-400 bg-rose-500/20 text-rose-200'
-                      : 'border-slate-700 bg-slate-800/60 text-slate-400 hover:text-slate-200'
+                      ? 'border-rose-400 bg-rose-50 text-rose-700'
+                      : 'border-slate-200 bg-white text-slate-600 hover:text-slate-900'
                   }`}
                 >
                   {f.label}
@@ -679,7 +679,7 @@ export const InspectorSidebar: React.FC<InspectorSidebarProps> = ({
             </div>
 
             {activeVideo && (
-              <div className="overflow-hidden rounded-xl border border-rose-500/40 bg-slate-950">
+              <div className="overflow-hidden rounded-xl border border-rose-200 bg-white shadow-sm">
                 <div className="aspect-video w-full bg-black">
                   <iframe
                     src={`https://www.youtube-nocookie.com/embed/${activeVideo.youtubeId}?rel=0`}
@@ -690,14 +690,14 @@ export const InspectorSidebar: React.FC<InspectorSidebarProps> = ({
                   />
                 </div>
                 <div className="p-2.5 text-xs">
-                  <div className="font-semibold text-slate-100">{activeVideo.title}</div>
-                  <div className="mt-1 flex items-center justify-between text-[11px] text-slate-400">
+                  <div className="font-semibold text-slate-900">{activeVideo.title}</div>
+                  <div className="mt-1 flex items-center justify-between text-[11px] text-slate-500">
                     <span>{activeVideo.source}</span>
                     <a
                       href={`https://www.youtube.com/watch?v=${activeVideo.youtubeId}`}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-1 text-rose-300 hover:underline"
+                      className="inline-flex items-center gap-1 font-medium text-rose-600 hover:underline"
                     >
                       Mở trên YouTube
                       <ExternalLink className="h-3 w-3" />
@@ -715,15 +715,15 @@ export const InspectorSidebar: React.FC<InspectorSidebarProps> = ({
                   onClick={() => setActiveVideoId(vid.id)}
                   className={`flex w-full items-start gap-2.5 rounded-lg border p-2.5 text-left transition ${
                     activeVideoId === vid.id
-                      ? 'border-rose-400/60 bg-rose-500/10'
-                      : 'border-slate-800 bg-slate-800/45 hover:border-slate-700'
+                      ? 'border-rose-400 bg-rose-50/70'
+                      : 'border-slate-200 bg-white hover:border-slate-300'
                   }`}
                 >
-                  <PlayCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" />
+                  <PlayCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" />
                   <div className="min-w-0 flex-1">
-                    <div className="text-xs font-semibold text-slate-100">{vid.title}</div>
-                    <div className="text-[10px] text-rose-300">{vid.source}</div>
-                    <p className="mt-0.5 line-clamp-2 text-[11px] text-slate-400">
+                    <div className="text-xs font-semibold text-slate-800">{vid.title}</div>
+                    <div className="text-[10px] font-medium text-rose-600">{vid.source}</div>
+                    <p className="mt-0.5 line-clamp-2 text-[11px] text-slate-500">
                       {vid.description}
                     </p>
                   </div>
