@@ -1,0 +1,8 @@
+node_modules/
+dist/
+*.local
+.DS_Store
+.vscode/
+
+# Exclude cloned reference repositories (runtime assets are in public/models/)
+.agents/skills/anatomy-3d-atlas/repos/
